@@ -1,21 +1,42 @@
-import React from 'react';
-import { Canvas, useLoader, useFrame } from '@react-three/fiber';
+import React, { useRef, useEffect } from 'react';
+import { Canvas, useLoader, extend, useThree } from '@react-three/fiber'; // Ajout de useThree
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader';
 import { TextureLoader } from 'three/src/loaders/TextureLoader';
-import { OrbitControls } from '@react-three/drei';
+import { OrbitControls as ThreeOrbitControls } from 'three/examples/jsm/controls/OrbitControls';
+
+extend({ OrbitControls: ThreeOrbitControls });
 
 function Model() {
-  // Load the OBJ model and texture
+  // Charger le modèle OBJ et la texture
   const obj = useLoader(OBJLoader, '/model.obj');
   const texture = useLoader(TextureLoader, '/decals.png');
 
-  React.useEffect(() => {
+  useEffect(() => {
     obj.traverse((child) => {
       if (child.isMesh) child.material.map = texture;
     });
   }, [obj, texture]);
 
   return <primitive object={obj} />;
+}
+
+function OrbitControls() {
+  const controlsRef = useRef();
+  const { camera, gl } = useThree(); // Utilisation de useThree pour accéder à la caméra et au rendu
+
+  useEffect(() => {
+    controlsRef.current.update();
+  });
+
+  return (
+    <orbitControls
+      ref={controlsRef}
+      args={[camera, gl.domElement]}
+      enableDamping
+      dampingFactor={0.25}
+      rotateSpeed={0.5}
+    />
+  );
 }
 
 const ModelViewer = () => {
