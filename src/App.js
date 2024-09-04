@@ -1,12 +1,21 @@
 import React from 'react';
-import Scene from './components/Scene';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import Annuaire from './components/Annuaire';
+import Object from './components/Object';
+import Index from './components/Index';
 
 function App() {
   return (
-    <div className="flex flex-col items-center justify-center h-screen bg-gray-100">
-      <h1 className="text-4xl font-bold mb-8">Front end React et Three.js</h1>
-      <Scene />
-    </div>
+    <Router>
+      <div className="App h-screen w-screen">
+        <Routes>
+          <Route path="/Annuaire" element={<Annuaire />} />
+          <Route path="/Index" element={<Index />} />
+          <Route path="/Object" element={<Object />} />
+          <Route path="/*" element={<Index />} />
+        </Routes>
+      </div>
+    </Router>
   );
 }
 
