@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { Canvas, useLoader, extend, useThree } from '@react-three/fiber'; // Ajout de useThree
+import { Canvas, useLoader, extend, useThree } from '@react-three/fiber';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader';
 import { TextureLoader } from 'three/src/loaders/TextureLoader';
 import { OrbitControls as ThreeOrbitControls } from 'three/examples/jsm/controls/OrbitControls';
@@ -7,7 +7,7 @@ import { OrbitControls as ThreeOrbitControls } from 'three/examples/jsm/controls
 extend({ OrbitControls: ThreeOrbitControls });
 
 function Model() {
-  // Charger le modèle OBJ et la texture
+
   const obj = useLoader(OBJLoader, '/model.obj');
   const texture = useLoader(TextureLoader, '/decals.png');
 
@@ -20,9 +20,9 @@ function Model() {
   return <primitive object={obj} />;
 }
 
-function OrbitControls() {
+function OrbitControls({ minDistance = 300, maxDistance = 800 }) {
   const controlsRef = useRef();
-  const { camera, gl } = useThree(); // Utilisation de useThree pour accéder à la caméra et au rendu
+  const { camera, gl } = useThree();
 
   useEffect(() => {
     controlsRef.current.update();
@@ -35,16 +35,18 @@ function OrbitControls() {
       enableDamping
       dampingFactor={0.25}
       rotateSpeed={0.5}
+      minDistance={minDistance}
+      maxDistance={maxDistance}
     />
   );
 }
 
-const ModelViewer = () => {
+const ModelViewer = ({ minZoom, maxZoom }) => {
   return (
     <Canvas>
-      <ambientLight intensity={0.5} />
+      <ambientLight intensity={0.9} />
       <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} />
-      <OrbitControls />
+      <OrbitControls minDistance={minZoom} maxDistance={maxZoom} />
       <Model />
     </Canvas>
   );
