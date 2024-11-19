@@ -7,7 +7,7 @@ import Index from './components/Index';
 function App() {
   return (
     <Router>
-      <div className="App h-screen w-screen">
+      <div className="App h-screen">
         <Routes>
           <Route path="/Annuaire" element={<Annuaire />} />
           <Route path="/Index" element={<Index />} />

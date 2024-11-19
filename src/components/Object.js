@@ -8,12 +8,18 @@ import Popover from '@mui/material/Popover';
 import Button from '@mui/material/Button';
 import Credits from './Credit';
 
-
 extend({ OrbitControls: ThreeOrbitControls });
 
-function Model() {
-  const obj = useLoader(OBJLoader, '/model.obj');
-  const texture = useLoader(TextureLoader, '/decals.png');
+function getCookieValue(name) {
+  const matches = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return matches ? decodeURIComponent(matches[1]) : undefined;
+}
+
+function Model({ carSelected }) {
+  const objPath = `/model/3D/${carSelected}.obj`;
+  const texturePath = `/model/Texture/${carSelected}.png`;
+  const obj = useLoader(OBJLoader, objPath);
+  const texture = useLoader(TextureLoader, texturePath);
 
   useEffect(() => {
     obj.traverse((child) => {
@@ -74,10 +80,18 @@ function MovingShapes() {
   );
 }
 
-const ModelViewer = ({ minZoom, maxZoom }) => {
+function ModelViewer({ minZoom, maxZoom }) {
   const [openPopOverCamera, setPopOverCamera] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const [camera, setCamera] = useState(null);
+
+  const carSelected = getCookieValue('carSelected');
+
+  useEffect(() => {
+    if (!carSelected) {
+      window.location.href = './';
+    }
+  }, [carSelected]);
 
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
@@ -90,7 +104,6 @@ const ModelViewer = ({ minZoom, maxZoom }) => {
   };
 
   const randomCameraPosition = () => {
-
     function getRandomIntInRange(min, max) {
       return Math.floor(Math.random() * (max - min + 1)) + min;
     }
@@ -99,10 +112,8 @@ const ModelViewer = ({ minZoom, maxZoom }) => {
     const b = getRandomIntInRange(0, 500);
     const c = getRandomIntInRange(-500, 500);
 
-
-
     updateCameraPosition([a, b, c]);
-  }
+  };
 
   const updateCameraPosition = (position) => {
     if (camera) {
@@ -182,7 +193,8 @@ const ModelViewer = ({ minZoom, maxZoom }) => {
         <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} />
         <MovingShapes />
         <CameraControls minDistance={minZoom} maxDistance={maxZoom} onCameraChange={setCamera} />
-        <Model />
+        {/* Passe le cookie `carSelected` en prop à Model */}
+        {carSelected && <Model carSelected={carSelected} />}
       </Canvas>
       <Credits />
     </div>
