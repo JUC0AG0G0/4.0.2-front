@@ -58,6 +58,16 @@ const TextureSelect = () => {
 
     const handleDelete = (id) => {
         console.log('Delete texture:', id);
+        // modal de confirmation
+
+        // envoie requette
+
+        // si reponse success 
+        // suppression dynamique du seul element sans tous les recharger ou les reget
+
+        // si delete fail
+        // snakbar fail
+
     };
 
     const handleView = (id) => {
@@ -66,12 +76,20 @@ const TextureSelect = () => {
     };
 
     const handleNameChange = (id, newName) => {
+        
+
+        // envoie requette
+
+        // si reponse success 
         setTextures((prevTextures) =>
             prevTextures.map((texture) =>
                 texture.id === id ? { ...texture, name: newName } : texture
             )
         );
         console.log(`Nom mis à jour pour la texture ${id}: ${newName}`);
+        
+        // si delete fail
+        // snakbar fail
     };
 
     const [editingId, setEditingId] = useState(null);
