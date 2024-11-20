@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const CarSelect = () => {
     const [cars, setCars] = useState([]);
+    const navigate = useNavigate();
 
     const fetchCars = async () => {
         try {
@@ -20,9 +22,9 @@ const CarSelect = () => {
         fetchCars();
     }, []);
 
-    const setCarCookie = (fullName) => {
-        document.cookie = `carSelected=${fullName}; path=/;`;
-        window.location.href = './object';
+    const handleCarClick = (id, name, full_name) => {
+        document.cookie = `car=${id},${name},${full_name}; path=/;`;
+        navigate(`/texture/${id}`);
     };
 
     return (
@@ -31,13 +33,12 @@ const CarSelect = () => {
                 <figure
                     key={car.id}
                     className="group relative overflow-hidden rounded-xl transform-gpu transition-transform duration-500"
-                    onClick={() => setCarCookie(car.full_name)}
+                    onClick={() => handleCarClick(car.id, car.name, car.full_name)}
                     style={{
                         aspectRatio: '16 / 9',
                         perspective: '1000px',
                     }}
                 >
-                    {/* Image */}
                     <div
                         className="absolute inset-0 w-full h-full"
                         style={{
@@ -53,14 +54,12 @@ const CarSelect = () => {
                         />
                     </div>
 
-                    {/* Figcaption */}
                     <figcaption
                         className="absolute bottom-0 left-0 right-0 p-4 text-white text-lg bg-gradient-to-t from-black/70 to-transparent transform translate-y-full group-hover:translate-y-0 transition-transform duration-500"
                     >
                         {car.name}
                     </figcaption>
 
-                    {/* Hover Glow */}
                     <div
                         className="absolute top-[-40%] left-[-40%] w-[200%] h-[200%] rounded-full bg-gradient-to-tr from-transparent to-white opacity-10 group-hover:opacity-30 group-hover:top-[-10%] group-hover:left-[-10%] transform transition-all duration-500"
                         style={{
@@ -68,7 +67,6 @@ const CarSelect = () => {
                         }}
                     ></div>
 
-                    {/* 3D Shadow */}
                     <div
                         className="absolute inset-0 rounded-xl shadow-lg transition-shadow duration-500 group-hover:shadow-2xl"
                         style={{
@@ -76,7 +74,6 @@ const CarSelect = () => {
                         }}
                     ></div>
 
-                    {/* Effet de détachement (agrandissement et élévation) */}
                     <div
                         className="absolute inset-0 transform transition-all duration-500 group-hover:scale-110 group-hover:z-20 group-hover:translate-y-[-15px]"
                         style={{

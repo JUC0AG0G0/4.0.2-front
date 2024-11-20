@@ -16,7 +16,6 @@ function App() {
         position: 'relative',
       }}
     >
-      {/* Contenu principal avec défilement interne */}
       <div
         style={{
           display: 'flex',
@@ -32,7 +31,6 @@ function App() {
           msOverflowStyle: 'none',
         }}
       >
-        {/* Masque la barre dans Webkit */}
         <style>
           {`
             ::-webkit-scrollbar {
@@ -56,7 +54,6 @@ function App() {
         </div>
       </div>
 
-      {/* Dégradé en bas de l'écran */}
       <div
         style={{
           position: 'absolute',
