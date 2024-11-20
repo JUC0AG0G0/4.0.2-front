@@ -47,19 +47,22 @@ const TextureSelect = () => {
         }
     };
 
+    const handleSelectConfig = (id) => {
+        // créé cookie pour enregistré la voiture et livrée séléctionné
+    }
+
     const handleEdit = (id) => {
-        console.log('Edit texture:', id);
-        // Logique pour modifier la texture
+        handleSelectConfig(id);
+        navigate(`/edit`);
     };
 
     const handleDelete = (id) => {
         console.log('Delete texture:', id);
-        // Logique pour supprimer la texture
     };
 
     const handleView = (id) => {
-        console.log('View texture:', id);
-        // Logique pour afficher la texture
+        handleSelectConfig(id);
+        navigate(`/showroom`);
     };
 
     const handleNameChange = (id, newName) => {
@@ -68,11 +71,10 @@ const TextureSelect = () => {
                 texture.id === id ? { ...texture, name: newName } : texture
             )
         );
-        // Envoyer le nouveau nom au serveur si nécessaire
         console.log(`Nom mis à jour pour la texture ${id}: ${newName}`);
     };
 
-    const [editingId, setEditingId] = useState(null); // ID de la texture actuellement en édition
+    const [editingId, setEditingId] = useState(null);
 
     return (
         <ThemeProvider theme={darkTheme}>
@@ -150,9 +152,9 @@ const TextureSelect = () => {
                                                 onChange={(e) =>
                                                     handleNameChange(texture.id, e.target.value)
                                                 }
-                                                onBlur={() => setEditingId(null)} // Quitter le mode édition
+                                                onBlur={() => setEditingId(null)}
                                                 onKeyDown={(e) => {
-                                                    if (e.key === 'Enter') setEditingId(null); // Quitter le mode édition avec Entrée
+                                                    if (e.key === 'Enter') setEditingId(null);
                                                 }}
                                                 autoFocus
                                                 variant="standard"
@@ -164,7 +166,7 @@ const TextureSelect = () => {
                                         ) : (
                                             <Typography
                                                 variant="h6"
-                                                onClick={() => setEditingId(texture.id)} // Activer le mode édition
+                                                onClick={() => setEditingId(texture.id)}
                                                 style={{
                                                     cursor: 'pointer',
                                                 }}
