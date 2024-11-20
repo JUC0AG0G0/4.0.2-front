@@ -1,5 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import {
+    Card,
+    CardContent,
+    CardActions,
+    Typography,
+    IconButton,
+    Tooltip,
+    TextField,
+    ThemeProvider,
+    createTheme,
+} from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+
+const darkTheme = createTheme({
+    palette: {
+        mode: 'dark',
+    },
+});
 
 const TextureSelect = () => {
     const [textures, setTextures] = useState([]);
@@ -8,18 +28,14 @@ const TextureSelect = () => {
     const { id_car } = useParams();
 
     useEffect(() => {
-        console.log("useEffect");
         if (id_car) {
-            console.log(id_car);
             fetchTextures();
         }
     }, [id_car]);
 
     const fetchTextures = async () => {
-        console.log("Envoi de la requête pour l'ID voiture:", id_car);
         try {
             const response = await fetch(`${process.env.REACT_APP_API_URL}/textures/car/${id_car}`);
-            console.log("Réponse de l'API:", response);
             if (!response.ok) {
                 throw new Error('Erreur lors de la récupération des données');
             }
@@ -31,88 +47,182 @@ const TextureSelect = () => {
         }
     };
 
-    const handleTextureSelect = (id) => {
-        document.cookie = `texture=${id}; path=/;`;
-        navigate('/');
+    const handleEdit = (id) => {
+        console.log('Edit texture:', id);
+        // Logique pour modifier la texture
     };
 
+    const handleDelete = (id) => {
+        console.log('Delete texture:', id);
+        // Logique pour supprimer la texture
+    };
+
+    const handleView = (id) => {
+        console.log('View texture:', id);
+        // Logique pour afficher la texture
+    };
+
+    const handleNameChange = (id, newName) => {
+        setTextures((prevTextures) =>
+            prevTextures.map((texture) =>
+                texture.id === id ? { ...texture, name: newName } : texture
+            )
+        );
+        // Envoyer le nouveau nom au serveur si nécessaire
+        console.log(`Nom mis à jour pour la texture ${id}: ${newName}`);
+    };
+
+    const [editingId, setEditingId] = useState(null); // ID de la texture actuellement en édition
+
     return (
-        <div
-            style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                minHeight: '100vh',
-                backgroundColor: 'black',
-                color: 'white',
-                overflow: 'hidden',
-                position: 'relative',
-            }}
-        >
+        <ThemeProvider theme={darkTheme}>
             <div
                 style={{
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
-                    justifyContent: 'flex-start',
-                    textAlign: 'center',
-                    padding: '16px',
-                    width: '100%',
-                    height: '100vh',
-                    overflowY: 'auto',
-                    scrollbarWidth: 'none',
-                    msOverflowStyle: 'none',
+                    justifyContent: 'center',
+                    minHeight: '100vh',
+                    backgroundColor: 'black',
+                    color: 'white',
+                    overflow: 'hidden',
+                    position: 'relative',
                 }}
             >
-                <style>
-                    {`
-                        ::-webkit-scrollbar {
-                            display: none;
-                        }
-                    `}
-                </style>
-                <h1
+                <div
                     style={{
-                        paddingTop: '6rem',
-                        paddingBottom: '6rem',
-                        fontSize: '2.5rem',
-                        fontWeight: '600',
-                        color: '#E5E7EB',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'flex-start',
+                        textAlign: 'center',
+                        padding: '16px',
+                        width: '100%',
+                        height: '100vh',
+                        overflowY: 'auto',
+                        scrollbarWidth: 'none',
+                        msOverflowStyle: 'none',
+                        paddingBottom: '10rem'
                     }}
                 >
-                    Créé ou sélectionne la texture à modifié ou à regardé
-                </h1>
+                    <style>
+                        {`
+                            ::-webkit-scrollbar {
+                                display: none;
+                            }
+                        `}
+                    </style>
+                    <h1
+                        style={{
+                            paddingTop: '6rem',
+                            paddingBottom: '6rem',
+                            fontSize: '2.5rem',
+                            fontWeight: '600',
+                            color: '#E5E7EB',
+                        }}
+                    >
+                        Créé ou sélectionne la texture que tu veux modifier
+                    </h1>
 
-                {error && <p style={{ color: 'red' }}>Erreur: {error}</p>}
+                    {error && <Typography color="error">Erreur: {error}</Typography>}
 
-                <div style={{ width: '100%', marginTop: '16px' }}>
-                    {textures.length > 0 ? (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
-                            {textures.map((texture) => (
-                                <div key={texture.id} style={{ margin: '10px', textAlign: 'center' }}>
-                                    <p>{texture.name}</p>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <p>Aucune texture disponible.</p>
-                    )}
+                    <div style={{ width: '100%', maxWidth: '600px' }}>
+                        {textures.length > 0 ? (
+                            textures.map((texture) => (
+                                <Card
+                                    key={texture.id}
+                                    style={{
+                                        marginBottom: '16px',
+                                        backgroundColor: '#1E1E1E',
+                                        color: '#E5E7EB',
+                                    }}
+                                >
+                                    <CardContent
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                        }}
+                                    >
+                                        {editingId === texture.id ? (
+                                            <TextField
+                                                value={texture.name}
+                                                onChange={(e) =>
+                                                    handleNameChange(texture.id, e.target.value)
+                                                }
+                                                onBlur={() => setEditingId(null)} // Quitter le mode édition
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') setEditingId(null); // Quitter le mode édition avec Entrée
+                                                }}
+                                                autoFocus
+                                                variant="standard"
+                                                style={{ flex: 1, marginRight: '16px', color: 'white' }}
+                                                InputProps={{
+                                                    style: { color: 'white' },
+                                                }}
+                                            />
+                                        ) : (
+                                            <Typography
+                                                variant="h6"
+                                                onClick={() => setEditingId(texture.id)} // Activer le mode édition
+                                                style={{
+                                                    cursor: 'pointer',
+                                                }}
+                                            >
+                                                {texture.name}
+                                            </Typography>
+                                        )}
+                                        <CardActions>
+                                            <Tooltip title="Voir la texture" arrow placement="top">
+                                                <IconButton
+                                                    aria-label="view"
+                                                    onClick={() => handleView(texture.id)}
+                                                    style={{ color: '#64B5F6' }}
+                                                >
+                                                    <VisibilityIcon />
+                                                </IconButton>
+                                            </Tooltip>
+                                            <Tooltip title="Modifier la texture" arrow placement="top">
+                                                <IconButton
+                                                    aria-label="edit"
+                                                    onClick={() => handleEdit(texture.id)}
+                                                    style={{ color: '#90CAF9' }}
+                                                >
+                                                    <EditIcon />
+                                                </IconButton>
+                                            </Tooltip>
+                                            <Tooltip title="Supprimer la texture" arrow placement="top">
+                                                <IconButton
+                                                    aria-label="delete"
+                                                    onClick={() => handleDelete(texture.id)}
+                                                    style={{ color: '#F44336' }}
+                                                >
+                                                    <DeleteIcon />
+                                                </IconButton>
+                                            </Tooltip>
+                                        </CardActions>
+                                    </CardContent>
+                                </Card>
+                            ))
+                        ) : (
+                            <Typography>Aucune texture disponible.</Typography>
+                        )}
+                    </div>
                 </div>
-            </div>
 
-            <div
-                style={{
-                    position: 'absolute',
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    height: '20rem',
-                    backgroundImage: 'linear-gradient(to top, black, transparent)',
-                    pointerEvents: 'none',
-                }}
-            ></div>
-        </div>
+                <div
+                    style={{
+                        position: 'absolute',
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        height: '20rem',
+                        backgroundImage: 'linear-gradient(to top, black, transparent)',
+                        pointerEvents: 'none',
+                    }}
+                ></div>
+            </div>
+        </ThemeProvider>
     );
 };
 
