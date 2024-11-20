@@ -7,6 +7,8 @@ import VideocamIcon from '@mui/icons-material/Videocam';
 import Popover from '@mui/material/Popover';
 import Button from '@mui/material/Button';
 import Credits from './Credit';
+import { useNavigate } from 'react-router-dom';
+
 
 extend({ OrbitControls: ThreeOrbitControls });
 
@@ -81,6 +83,7 @@ function MovingShapes() {
 }
 
 function ModelViewer({ minZoom, maxZoom }) {
+  const navigate = useNavigate();
   const [openPopOverCamera, setPopOverCamera] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const [camera, setCamera] = useState(null);
@@ -89,7 +92,7 @@ function ModelViewer({ minZoom, maxZoom }) {
 
   useEffect(() => {
     if (!carSelected) {
-      window.location.href = './';
+      navigate(`/`);
     }
   }, [carSelected]);
 
