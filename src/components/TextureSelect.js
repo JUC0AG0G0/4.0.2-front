@@ -66,7 +66,7 @@ const TextureSelect = () => {
         // suppression dynamique du seul element sans tous les recharger ou les reget
 
         // si delete fail
-        // snakbar fail
+        // snakbar fail 
 
     };
 
@@ -152,9 +152,18 @@ const TextureSelect = () => {
                                 <Card
                                     key={texture.id}
                                     style={{
-                                        marginBottom: '16px',
+                                        marginBottom: '20px',
                                         backgroundColor: '#1E1E1E',
                                         color: '#E5E7EB',
+                                        transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+                                    }}
+                                    onMouseEnter={(e) => {
+                                        e.currentTarget.style.transform = 'scale(1.05)';
+                                        e.currentTarget.style.boxShadow = '0 4px 20px rgba(255, 255, 255, 0.2)';
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        e.currentTarget.style.transform = 'scale(1)';
+                                        e.currentTarget.style.boxShadow = 'none';
                                     }}
                                 >
                                     <CardContent
