@@ -14,6 +14,12 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogTitle from '@mui/material/DialogTitle';
 
 const darkTheme = createTheme({
     palette: {
@@ -22,8 +28,11 @@ const darkTheme = createTheme({
 });
 
 const TextureSelect = () => {
+    const [openDialogDelete, setOpenDialogDelete] = useState(false);
+    const [textureToDelete, setTextureToDelete] = useState(null);
     const [textures, setTextures] = useState([]);
     const [error, setError] = useState(null);
+    const [editingId, setEditingId] = useState(null);
     const navigate = useNavigate();
     const { id_car } = useParams();
 
@@ -47,37 +56,8 @@ const TextureSelect = () => {
         }
     };
 
-    const handleSelectConfig = (id) => {
-        // créé cookie pour enregistré la voiture et livrée séléctionné
-    }
-
-    const handleEdit = (id) => {
-        handleSelectConfig(id);
-        navigate(`/edit`);
-    };
-
-    const handleDelete = (id) => {
-        console.log('Delete texture:', id);
-        // modal de confirmation
-
-        // envoie requette
-
-        // si reponse success 
-        // suppression dynamique du seul element sans tous les recharger ou les reget
-
-        // si delete fail
-        // snakbar fail 
-
-    };
-
-    const handleView = (id) => {
-        handleSelectConfig(id);
-        navigate(`/showroom`);
-    };
-
     const handleNameChange = (id, newName) => {
         
-
         // envoie requette
 
         // si reponse success 
@@ -90,9 +70,57 @@ const TextureSelect = () => {
         
         // si delete fail
         // snakbar fail
+
     };
 
-    const [editingId, setEditingId] = useState(null);
+    const handleView = (id) => {
+
+        // créé cookie pour garder en memoire la texture selectionné
+        navigate(`/showroom`);
+    };
+
+    const handleEdit = (id) => {
+
+        // créé cookie pour garder en memoire la texture selectionné
+        navigate(`/edit`);
+    };
+
+    const handleDelete = (texture) => {
+        setTextureToDelete(texture);
+        setOpenDialogDelete(true);
+    };
+
+    const confirmDelete = async () => {
+        if (textureToDelete) {
+            try {
+                const response = await fetch(
+                    `${process.env.REACT_APP_API_URL}/textures/${textureToDelete.id}`,
+                    {
+                        method: 'DELETE',
+                    }
+                );
+
+                if (response.ok) {
+                    setTextures((prevTextures) =>
+                        prevTextures.filter((t) => t.id !== textureToDelete.id)
+                    );
+                    console.log('Texture supprimée avec succès:', textureToDelete.id);
+                } else {
+                    console.error('Échec de la suppression de la texture');
+                }
+            } catch (error) {
+                console.error('Erreur lors de la suppression de la texture:', error);
+            }
+        }
+
+        setOpenDialogDelete(false);
+        setTextureToDelete(null);
+    };
+
+    const handleCloseDialogDelete = () => {
+        setOpenDialogDelete(false);
+        setTextureToDelete(null);
+    };
 
     return (
         <ThemeProvider theme={darkTheme}>
@@ -122,7 +150,7 @@ const TextureSelect = () => {
                         overflowY: 'auto',
                         scrollbarWidth: 'none',
                         msOverflowStyle: 'none',
-                        paddingBottom: '10rem'
+                        paddingBottom: '10rem',
                     }}
                 >
                     <style>
@@ -159,7 +187,8 @@ const TextureSelect = () => {
                                     }}
                                     onMouseEnter={(e) => {
                                         e.currentTarget.style.transform = 'scale(1.05)';
-                                        e.currentTarget.style.boxShadow = '0 4px 20px rgba(255, 255, 255, 0.2)';
+                                        e.currentTarget.style.boxShadow =
+                                            '0 4px 20px rgba(255, 255, 255, 0.2)';
                                     }}
                                     onMouseLeave={(e) => {
                                         e.currentTarget.style.transform = 'scale(1)';
@@ -223,7 +252,7 @@ const TextureSelect = () => {
                                             <Tooltip title="Supprimer la texture" arrow placement="top">
                                                 <IconButton
                                                     aria-label="delete"
-                                                    onClick={() => handleDelete(texture.id)}
+                                                    onClick={() => handleDelete(texture)}
                                                     style={{ color: '#F44336' }}
                                                 >
                                                     <DeleteIcon />
@@ -239,17 +268,28 @@ const TextureSelect = () => {
                     </div>
                 </div>
 
-                <div
-                    style={{
-                        position: 'absolute',
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        height: '20rem',
-                        backgroundImage: 'linear-gradient(to top, black, transparent)',
-                        pointerEvents: 'none',
-                    }}
-                ></div>
+                <Dialog
+                    open={openDialogDelete}
+                    onClose={handleCloseDialogDelete}
+                    aria-labelledby="alert-dialog-title"
+                    aria-describedby="alert-dialog-description"
+                >
+                    <DialogTitle id="alert-dialog-title">
+                        Confirmer la suppression
+                    </DialogTitle>
+                    <DialogContent>
+                        <DialogContentText id="alert-dialog-description">
+                            Êtes-vous sûr de vouloir supprimer la texture{' '}
+                            <strong>{textureToDelete?.name}</strong> ?
+                        </DialogContentText>
+                    </DialogContent>
+                    <DialogActions>
+                        <Button onClick={handleCloseDialogDelete}>Annuler</Button>
+                        <Button onClick={confirmDelete} autoFocus>
+                            Supprimer
+                        </Button>
+                    </DialogActions>
+                </Dialog>
             </div>
         </ThemeProvider>
     );
