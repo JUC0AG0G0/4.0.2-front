@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Loading from './loading/Loading';
 
 const CarSelect = () => {
+    const [loading, setLoading] = useState(true);
     const [cars, setCars] = useState([]);
     const navigate = useNavigate();
 
@@ -13,6 +15,7 @@ const CarSelect = () => {
             }
             const data = await response.json();
             setCars(data);
+            setLoading(false);
         } catch (error) {
             console.error('Erreur:', error);
         }
@@ -28,6 +31,11 @@ const CarSelect = () => {
     };
 
     return (
+        <div>
+            {loading ? (
+                <Loading />
+            ) : (
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 px-24 pt-8 pb-52">
             {cars.map((car) => (
                 <figure
@@ -82,6 +90,9 @@ const CarSelect = () => {
                     ></div>
                 </figure>
             ))}
+        </div>
+
+        )}
         </div>
     );
 };

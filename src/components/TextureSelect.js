@@ -10,6 +10,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
+import Loading from './loading/Loading';
 
 const darkTheme = createTheme({
     palette: {
@@ -18,6 +19,7 @@ const darkTheme = createTheme({
 });
 
 const TextureSelect = () => {
+    const [loading, setLoading] = useState(true);
     const [openDialogDelete, setOpenDialogDelete] = useState(false);
     const [textureToDelete, setTextureToDelete] = useState(null);
     const [textures, setTextures] = useState([]);
@@ -40,6 +42,7 @@ const TextureSelect = () => {
             }
             const data = await response.json();
             setTextures(data);
+            setLoading(false);
         } catch (error) {
             setError(error.message);
             console.error('Erreur:', error);
@@ -164,6 +167,9 @@ const TextureSelect = () => {
 
                     {error && <Typography color="error">Erreur: {error}</Typography>}
 
+                    {loading ? (
+                        <Loading />
+                    ) : (
                     <div style={{ width: '100%', maxWidth: '600px' }}>
                         {textures.length > 0 ? (
                             textures.map((texture) => (
@@ -256,6 +262,7 @@ const TextureSelect = () => {
                             <Typography>Aucune texture disponible.</Typography>
                         )}
                     </div>
+                    )}
                 </div>
 
                 <Dialog
