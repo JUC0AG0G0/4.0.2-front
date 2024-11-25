@@ -123,13 +123,26 @@ const TextureSelect = () => {
         } else {
             showSnackbar('Texture sélectionnée introuvable.', 'error');
         }
-
     };
 
-    const handleEdit = (id) => {
+    const handleEdit = (textureId) => {
 
-        // créé cookie pour garder en memoire la texture selectionné
-        navigate(`/edit`);
+        const carCookie = getCookie('car');
+        if (!carCookie) {
+            showSnackbar('Erreur: impossible de récupérer les données du véhicule.', 'error');
+            return;
+        }
+
+        const [carId, carName, carFullName] = carCookie.split(',');
+        const selectedTexture = textures.find((texture) => texture.id === textureId);
+
+        if (selectedTexture) {
+            const textureCookieValue = `${carId},${carName},${carFullName},${selectedTexture.id},${selectedTexture.name}`;
+            setCookie('carTextureSelected', textureCookieValue);
+            navigate(`/edit`);
+        } else {
+            showSnackbar('Texture sélectionnée introuvable.', 'error');
+        }
     };
 
     const handleDelete = (texture) => {
