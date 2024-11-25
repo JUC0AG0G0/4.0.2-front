@@ -84,6 +84,7 @@ const TextureSelect = () => {
         } catch (error) {
             setError(error.message);
             showSnackbar('Erreur lors de la récupération des textures', 'error');
+            setLoading(false);
         }
     };
 
