@@ -18,6 +18,20 @@ const darkTheme = createTheme({
     },
 });
 
+
+const getCookie = (name) => {
+    const cookies = document.cookie.split('; ');
+    for (const cookie of cookies) {
+        const [key, value] = cookie.split('=');
+        if (key === name) return decodeURIComponent(value);
+    }
+    return null;
+};
+
+const setCookie = (name, value, path = '/') => {
+    document.cookie = `${name}=${encodeURIComponent(value)}; path=${path}`;
+};
+
 const TextureSelect = () => {
     const [loading, setLoading] = useState(true);
     const [openDialogDelete, setOpenDialogDelete] = useState(false);
@@ -29,10 +43,33 @@ const TextureSelect = () => {
     const { id_car } = useParams();
 
     useEffect(() => {
+        const initializeCarCookie = async () => {
+            const carCookie = getCookie('car');
+            const carCookieId = carCookie ? carCookie.split(',')[0] : null;
+        
+            if (!carCookie || carCookieId !== id_car) {
+                if (id_car) {
+                    try {
+                        const response = await fetch(`${process.env.REACT_APP_API_URL}/car/${id_car}`);
+                        if (!response.ok) {
+                            throw new Error('Erreur lors de la récupération des données de la voiture');
+                        }
+                        const carData = await response.json();
+                        setCookie('car', `${carData.id},${carData.name},${carData.full_name}`);
+                    } catch (error) {
+                        console.error('Erreur lors de la création/mise à jour du cookie car:', error);  // snakbar error
+                    }
+                }
+            }
+        };
+        
+
+        initializeCarCookie();
         if (id_car) {
             fetchTextures();
         }
     }, [id_car]);
+
 
     const fetchTextures = async () => {
         try {
@@ -45,7 +82,7 @@ const TextureSelect = () => {
             setLoading(false);
         } catch (error) {
             setError(error.message);
-            console.error('Erreur:', error);
+            console.error('Erreur:', error);  // snakbar error
         }
     };
 
@@ -59,17 +96,32 @@ const TextureSelect = () => {
                 texture.id === id ? { ...texture, name: newName } : texture
             )
         );
-        console.log(`Nom mis à jour pour la texture ${id}: ${newName}`);
+        console.log(`Nom mis à jour pour la texture ${id}: ${newName}`);  // snakbar success
         
         // si delete fail
         // snakbar fail
 
     };
 
-    const handleView = (id) => {
+    const handleView = (textureId) => {
 
-        // créé cookie pour garder en memoire la texture selectionné
-        navigate(`/showroom`);
+        const carCookie = getCookie('car');
+        if (!carCookie) {
+            console.error('Erreur');  // snakbar error
+            return;
+        }
+
+        const [carId, carName, carFullName] = carCookie.split(',');
+        const selectedTexture = textures.find((texture) => texture.id === textureId);
+
+        if (selectedTexture) {
+            const textureCookieValue = `${carId},${carName},${carFullName},${selectedTexture.id},${selectedTexture.name}`;
+            setCookie('carTextureSelected', textureCookieValue);
+            navigate(`/showroom`);
+        } else {
+            console.error('Texture sélectionnée introuvable'); // snakbar error
+        }
+
     };
 
     const handleEdit = (id) => {
@@ -97,12 +149,12 @@ const TextureSelect = () => {
                     setTextures((prevTextures) =>
                         prevTextures.filter((t) => t.id !== textureToDelete.id)
                     );
-                    console.log('Texture supprimée avec succès:', textureToDelete.id);
+                    console.log('Texture supprimée avec succès:', textureToDelete.id); // snakbar success
                 } else {
-                    console.error('Échec de la suppression de la texture');
+                    console.error('Échec de la suppression de la texture');  // snakbar error
                 }
             } catch (error) {
-                console.error('Erreur lors de la suppression de la texture:', error);
+                console.error('Erreur lors de la suppression de la texture:', error);  // snakbar error
             }
         }
 
