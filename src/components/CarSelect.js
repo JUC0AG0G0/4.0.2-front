@@ -48,7 +48,7 @@ const CarSelect = () => {
                         }}
                     >
                         <img
-                            src={`/model/Preview/${car.full_name}.jpg`}
+                            src={`/model/Preview/${car.full_name}.webp`}
                             alt={`Image of ${car.name}`}
                             className="absolute w-full h-full object-cover brightness-75 transition-all duration-500 group-hover:scale-105 group-hover:brightness-100" 
                         />

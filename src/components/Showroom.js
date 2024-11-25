@@ -5,7 +5,7 @@ import { TextureLoader } from 'three/src/loaders/TextureLoader';
 import { OrbitControls as ThreeOrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { useNavigate } from 'react-router-dom';
 import { Ground } from './floor/Ground';
-import * as THREE from 'three';  // Importation de THREE
+import * as THREE from 'three';
 
 extend({ OrbitControls: ThreeOrbitControls });
 
