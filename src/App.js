@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import Showroom from './components/Object';
+import Showroom from './components/Showroom';
 import TextureSelect from './components/TextureSelect';
 import Index from './components/Index';
 
