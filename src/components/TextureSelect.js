@@ -88,23 +88,43 @@ const TextureSelect = () => {
         }
     };
 
-    const handleNameChange = (id, newName) => {
-        
-        // envoie requette
-
-        // si reponse success 
-        setTextures((prevTextures) =>
-            prevTextures.map((texture) =>
-                texture.id === id ? { ...texture, name: newName } : texture
-            )
-        );
-        showSnackbar(`Nom mis à jour pour la texture ${id}: ${newName}`, 'success');
-        
-        // si delete fail
-        // snakbar fail
-
+    const updateTextureName = async (id, newName) => {
+        try {
+            const response = await fetch(
+                `${process.env.REACT_APP_API_URL}/textures/${id}?newName=${encodeURIComponent(newName)}`,
+                {
+                    method: 'PUT',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                    },
+                }
+            );
+    
+            if (!response.ok) {
+                throw new Error('Erreur lors de la mise à jour du nom de la texture.');
+            }
+    
+            const updatedTexture = await response.json();
+            return updatedTexture;
+        } catch (error) {
+            showSnackbar(`Échec de la mise à jour: ${error.message}`, 'error');
+            return null;
+        }
     };
-
+    
+    const handleNameChange = async (id, newName) => {
+        const updatedTexture = await updateTextureName(id, newName);
+        if (updatedTexture) {
+            setTextures((prevTextures) =>
+                prevTextures.map((texture) =>
+                    texture.id === id ? { ...texture, name: updatedTexture.name } : texture
+                )
+            );
+            showSnackbar(`Nom de la texture mis à jour`, 'success');
+        }
+    };
+    
     const handleView = (textureId) => {
 
         const carCookie = getCookie('car');
@@ -275,21 +295,43 @@ const TextureSelect = () => {
                                     >
                                         {editingId === texture.id ? (
                                             <TextField
-                                                value={texture.name}
-                                                onChange={(e) =>
-                                                    handleNameChange(texture.id, e.target.value)
+                                            value={editingId === texture.id ? texture.tempName || texture.name : texture.name}
+                                            onChange={(e) => {
+                                                setTextures((prevTextures) =>
+                                                    prevTextures.map((t) =>
+                                                        t.id === texture.id ? { ...t, tempName: e.target.value } : t
+                                                    )
+                                                );
+                                            }}
+                                            onBlur={() => {
+                                                if (texture.tempName && texture.tempName !== texture.name) {
+                                                    handleNameChange(texture.id, texture.tempName);
                                                 }
-                                                onBlur={() => setEditingId(null)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === 'Enter') setEditingId(null);
-                                                }}
-                                                autoFocus
-                                                variant="standard"
-                                                style={{ flex: 1, marginRight: '16px', color: 'white' }}
-                                                InputProps={{
-                                                    style: { color: 'white' },
-                                                }}
-                                            />
+                                                setEditingId(null);
+                                                setTextures((prevTextures) =>
+                                                    prevTextures.map((t) =>
+                                                        t.id === texture.id ? { ...t, tempName: undefined } : t
+                                                    )
+                                                );
+                                            }}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' && texture.tempName && texture.tempName !== texture.name) {
+                                                    handleNameChange(texture.id, texture.tempName);
+                                                    setEditingId(null);
+                                                    setTextures((prevTextures) =>
+                                                        prevTextures.map((t) =>
+                                                            t.id === texture.id ? { ...t, tempName: undefined } : t
+                                                        )
+                                                    );
+                                                }
+                                            }}
+                                            autoFocus
+                                            variant="standard"
+                                            style={{ flex: 1, marginRight: '16px', color: 'white' }}
+                                            InputProps={{
+                                                style: { color: 'white' },
+                                            }}
+                                        />                                        
                                         ) : (
                                             <Typography
                                                 variant="h6"
