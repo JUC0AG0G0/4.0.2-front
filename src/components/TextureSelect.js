@@ -282,7 +282,7 @@ const TextureSelect = () => {
                     </DialogContent>
                     <DialogActions>
                         <Button onClick={handleCloseDialogDelete}>Annuler</Button>
-                        <Button onClick={confirmDelete} autoFocus>
+                        <Button onClick={confirmDelete} autoFocus variant="contained" color="error">
                             Supprimer
                         </Button>
                     </DialogActions>
