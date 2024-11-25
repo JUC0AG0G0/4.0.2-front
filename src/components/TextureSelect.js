@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Card, CardContent, CardActions, Typography, IconButton, Tooltip, TextField, ThemeProvider, createTheme } from '@mui/material';
+import { Card, CardContent, CardActions, Typography, IconButton, Tooltip, TextField, ThemeProvider, createTheme, Snackbar, Alert } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
@@ -39,6 +39,7 @@ const TextureSelect = () => {
     const [textures, setTextures] = useState([]);
     const [error, setError] = useState(null);
     const [editingId, setEditingId] = useState(null);
+    const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'info' });
     const navigate = useNavigate();
     const { id_car } = useParams();
 
@@ -57,7 +58,7 @@ const TextureSelect = () => {
                         const carData = await response.json();
                         setCookie('car', `${carData.id},${carData.name},${carData.full_name}`);
                     } catch (error) {
-                        console.error('Erreur lors de la création/mise à jour du cookie car:', error);  // snakbar error
+                        showSnackbar('Erreur lors de la création/mise à jour du cookie car', 'error');
                     }
                 }
             }
@@ -82,7 +83,7 @@ const TextureSelect = () => {
             setLoading(false);
         } catch (error) {
             setError(error.message);
-            console.error('Erreur:', error);  // snakbar error
+            showSnackbar('Erreur lors de la récupération des textures', 'error');
         }
     };
 
@@ -96,7 +97,7 @@ const TextureSelect = () => {
                 texture.id === id ? { ...texture, name: newName } : texture
             )
         );
-        console.log(`Nom mis à jour pour la texture ${id}: ${newName}`);  // snakbar success
+        showSnackbar(`Nom mis à jour pour la texture ${id}: ${newName}`, 'success');
         
         // si delete fail
         // snakbar fail
@@ -107,7 +108,7 @@ const TextureSelect = () => {
 
         const carCookie = getCookie('car');
         if (!carCookie) {
-            console.error('Erreur');  // snakbar error
+            showSnackbar('Erreur: impossible de récupérer les données du véhicule.', 'error');
             return;
         }
 
@@ -119,7 +120,7 @@ const TextureSelect = () => {
             setCookie('carTextureSelected', textureCookieValue);
             navigate(`/showroom`);
         } else {
-            console.error('Texture sélectionnée introuvable'); // snakbar error
+            showSnackbar('Texture sélectionnée introuvable.', 'error');
         }
 
     };
@@ -149,12 +150,12 @@ const TextureSelect = () => {
                     setTextures((prevTextures) =>
                         prevTextures.filter((t) => t.id !== textureToDelete.id)
                     );
-                    console.log('Texture supprimée avec succès:', textureToDelete.id); // snakbar success
+                    showSnackbar(`Texture supprimée avec succès: ${textureToDelete.name}`, 'success');
                 } else {
-                    console.error('Échec de la suppression de la texture');  // snakbar error
+                    showSnackbar('Échec de la suppression de la texture.', 'error');
                 }
             } catch (error) {
-                console.error('Erreur lors de la suppression de la texture:', error);  // snakbar error
+                showSnackbar('Erreur lors de la suppression de la texture.', 'error');
             }
         }
 
@@ -165,6 +166,14 @@ const TextureSelect = () => {
     const handleCloseDialogDelete = () => {
         setOpenDialogDelete(false);
         setTextureToDelete(null);
+    };
+
+    const showSnackbar = (message, severity) => {
+        setSnackbar({ open: true, message, severity });
+    };
+
+    const closeSnackbar = () => {
+        setSnackbar({ ...snackbar, open: false });
     };
 
     return (
@@ -339,6 +348,16 @@ const TextureSelect = () => {
                         </Button>
                     </DialogActions>
                 </Dialog>
+                <Snackbar
+                    open={snackbar.open}
+                    autoHideDuration={3000}
+                    onClose={closeSnackbar}
+                    anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                >
+                    <Alert onClose={closeSnackbar} severity={snackbar.severity} sx={{ width: '100%' }}>
+                        {snackbar.message}
+                    </Alert>
+                </Snackbar>
             </div>
         </ThemeProvider>
     );
