@@ -10,7 +10,28 @@ import * as THREE from 'three';
 extend({ OrbitControls: ThreeOrbitControls });
 
 function getCarAndTexture() {
-  return 'porsche_911_gt3r_2023';
+    const getCookie = (name) => {
+        const cookies = document.cookie.split('; ');
+        for (const cookie of cookies) {
+            const [key, value] = cookie.split('=');
+            if (key === name) return decodeURIComponent(value);
+        }
+        return null;
+    };
+
+    const carTextureSelected = getCookie('carTextureSelected');
+    if (!carTextureSelected) {
+        window.location.href = '/';
+        return;
+    }
+
+    const parts = carTextureSelected.split(',');
+    if (parts.length >= 3) {
+        return parts[2];
+    } else {
+        console.error('Format du cookie carTextureSelected invalide.');
+        window.location.href = '/';
+    }
 }
 
 function Model({ carSelected }) {
