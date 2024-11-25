@@ -66,17 +66,46 @@ function CameraControls({ minDistance = 300, maxDistance = 600, onCameraChange }
   );
 }
 
+function LightCone() {
+    const coneRef = useRef();
+
+    return (
+    <mesh ref={coneRef} position={[0, 400, 0]} rotation={[Math.PI / 100, 0, 0]}>
+        <coneGeometry args={[400, 800, 64]} /> {/* Rayon de la base, hauteur, segments */}
+        <meshBasicMaterial color={new THREE.Color(1, 0.6, 0)} opacity={0.3} transparent={true} />
+    </mesh>
+    );
+}
+  
 function Lighting() {
     return (
       <>
-        <ambientLight intensity={0.5} />
-        <spotLight position={[10, 20, 10]} angle={0.15} penumbra={1} intensity={0.8} castShadow target-position={[0, 0, 0]} />
-        <spotLight position={[-10, 20, 10]} angle={0.15} penumbra={1} intensity={0.8} castShadow target-position={[0, 0, 0]} />
-        <directionalLight position={[5, 10, 5]} intensity={1.5} castShadow />
-        <pointLight position={[0, 0, 100]} intensity={0.5} />
+        <directionalLight
+          position={[0, 10, 0]}
+          intensity={1}
+          castShadow
+          shadow-mapSize-width={2048}
+          shadow-mapSize-height={2048}
+          shadow-camera-near={0.1}
+          shadow-camera-far={1000}
+          shadow-camera-left={-500}
+          shadow-camera-right={500}
+          shadow-camera-top={500}
+          shadow-camera-bottom={-500}
+        />
+        <ambientLight intensity={0} />
+        <spotLight
+          position={[100, 100, 100]}
+          angle={0.15}
+          penumbra={0.5}
+          intensity={8}
+          castShadow
+        />
       </>
     );
   }
+  
+
 
 function MovingShapes() {
   const shapeRef = useRef();
@@ -119,7 +148,7 @@ function Showroom({ minZoom, maxZoom }) {
 
   return (
     <div className="h-screen w-screen">
-      <Canvas style={{ background: 'black'}}>
+      <Canvas style={{ background: 'black' }}>
         <Lighting />
         <BlackSphere />
         <ambientLight intensity={0.9} />
