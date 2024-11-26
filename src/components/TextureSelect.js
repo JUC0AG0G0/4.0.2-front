@@ -223,11 +223,47 @@ const TextureSelect = () => {
             return;
         }
 
-        console.log(`Créer une texture avec le nom: ${newTextureName}`);
-        showSnackbar('Fonctionnalité à implémenter: créer une texture.', 'info');
+        try {
+            const response = await fetch(`${process.env.REACT_APP_API_URL}/textures`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    name: newTextureName,
+                    carId: id_car,
+                }),
+            });
+    
+            if (!response.ok) {
+                throw new Error('Erreur lors de la création de la texture.');
+            }
+    
+            const data = await response.json();
+    
+            showSnackbar(`Texture créée avec succès : ID ${data.id}`, 'success');
+    
+            const newTextureId = data.id;
+    
+            setOpenDialogCreate(false);
+            setNewTextureName('');
 
-        setOpenDialogCreate(false);
-        setNewTextureName('');
+            const carCookie = getCookie('car');
+            if (!carCookie) {
+                showSnackbar('Erreur: impossible de récupérer les données du véhicule.', 'error');
+                return;
+            }
+    
+            const [carId, carName, carFullName] = carCookie.split(',');
+
+            const textureCookieValue = `${carId},${carName},${carFullName},${newTextureId},${newTextureName}`;
+            setCookie('carTextureSelected', textureCookieValue);
+            
+            navigate(`/edit`);
+            
+        } catch (error) {
+            showSnackbar('Une erreur est survenue lors de la création de la texture.', 'error');
+        }
     };
 
     const handleOpenDialogCreate = () => {
