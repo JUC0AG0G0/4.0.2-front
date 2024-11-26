@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Card, CardContent, CardActions, Typography, IconButton, Tooltip, TextField, ThemeProvider, createTheme, Snackbar, Alert } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
@@ -34,12 +35,14 @@ const setCookie = (name, value, path = '/') => {
 
 const TextureSelect = () => {
     const [loading, setLoading] = useState(true);
+    const [openDialogCreate, setOpenDialogCreate] = useState(false);
     const [openDialogDelete, setOpenDialogDelete] = useState(false);
     const [textureToDelete, setTextureToDelete] = useState(null);
     const [textures, setTextures] = useState([]);
     const [error, setError] = useState(null);
     const [editingId, setEditingId] = useState(null);
     const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'info' });
+    const [newTextureName, setNewTextureName] = useState('');
     const navigate = useNavigate();
     const { id_car } = useParams();
 
@@ -159,7 +162,10 @@ const TextureSelect = () => {
         if (selectedTexture) {
             const textureCookieValue = `${carId},${carName},${carFullName},${selectedTexture.id},${selectedTexture.name}`;
             setCookie('carTextureSelected', textureCookieValue);
-            navigate(`/edit`);
+            
+            showSnackbar('Fonctionnalité à implémenter: modifier une textutre.', 'info');
+
+            // navigate(`/edit`);
         } else {
             showSnackbar('Texture sélectionnée introuvable.', 'error');
         }
@@ -208,6 +214,29 @@ const TextureSelect = () => {
 
     const closeSnackbar = () => {
         setSnackbar({ ...snackbar, open: false });
+    };
+
+
+    const createTexture = async () => {
+        if (!newTextureName.trim()) {
+            showSnackbar('Le nom de la texture ne peut pas être vide.', 'error');
+            return;
+        }
+
+        console.log(`Créer une texture avec le nom: ${newTextureName}`);
+        showSnackbar('Fonctionnalité à implémenter: créer une texture.', 'info');
+
+        setOpenDialogCreate(false);
+        setNewTextureName('');
+    };
+
+    const handleOpenDialogCreate = () => {
+        setOpenDialogCreate(true);
+    };
+
+    const handleCloseDialogCreate = () => {
+        setOpenDialogCreate(false);
+        setNewTextureName('');
     };
 
     return (
@@ -266,6 +295,27 @@ const TextureSelect = () => {
                         <Loading />
                     ) : (
                     <div style={{ width: '100%', maxWidth: '600px' }}>
+                        <Card
+                            style={{
+                                marginBottom: '20px',
+                                backgroundColor: '#1E1E1E',
+                                color: '#E5E7EB',
+                                transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+                                cursor: 'pointer',
+                            }}
+                            onClick={handleOpenDialogCreate}
+                        >
+                            <CardContent
+                                style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <AddIcon style={{ marginRight: '10px' }} />
+                                <Typography>Créer une nouvelle texture</Typography>
+                            </CardContent>
+                        </Card>
                         {textures.length > 0 ? (
                             textures.map((texture) => (
                                 <Card
@@ -381,6 +431,39 @@ const TextureSelect = () => {
                     </div>
                     )}
                 </div>
+
+
+                <Dialog
+                    open={openDialogCreate}
+                    onClose={handleCloseDialogCreate}
+                    aria-labelledby="create-dialog-title"
+                    aria-describedby="create-dialog-description"
+                >
+                    <DialogTitle id="create-dialog-title">
+                        Créer une nouvelle texture
+                    </DialogTitle>
+                    <DialogContent>
+                        <DialogContentText id="create-dialog-description">
+                            Entrez un nom pour la nouvelle texture :
+                        </DialogContentText>
+                        <TextField
+                            autoFocus
+                            margin="dense"
+                            id="name"
+                            label="Nom de la texture"
+                            type="text"
+                            fullWidth
+                            value={newTextureName}
+                            onChange={(e) => setNewTextureName(e.target.value)}
+                        />
+                    </DialogContent>
+                    <DialogActions>
+                        <Button onClick={handleCloseDialogCreate}>Annuler</Button>
+                        <Button onClick={createTexture} variant="contained" color="primary">
+                            Ajouter
+                        </Button>
+                    </DialogActions>
+                </Dialog>
 
                 <Dialog
                     open={openDialogDelete}
