@@ -47,7 +47,7 @@ function App() {
             color: '#E5E7EB',
           }}
         >
-          Selectionne la voiture que tu veux modifié
+          Sélectionne la voiture que tu veux modifier
         </h1>
         <div style={{ width: '100%', marginTop: '16px' }}>
           <CarSelect />

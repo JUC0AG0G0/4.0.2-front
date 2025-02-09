@@ -1,0 +1,738 @@
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  Box,
+  TextField,
+  Typography,
+  IconButton,
+  Divider,
+  Popover,
+  Tooltip,
+  Switch,
+} from "@mui/material";
+import { ChromePicker } from "react-color";
+import CloseIcon from "@mui/icons-material/Close";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+
+import SaveIcon from "@mui/icons-material/Save";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import ExitToAppIcon from "@mui/icons-material/ExitToApp";
+import CircleIcon from "@mui/icons-material/Circle";
+import RectangleIcon from "@mui/icons-material/Rectangle";
+import ChangeHistoryIcon from "@mui/icons-material/ChangeHistory";
+import GetAppIcon from "@mui/icons-material/GetApp";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import HelpIcon from "@mui/icons-material/Help";
+import CreateIcon from "@mui/icons-material/Create";
+
+const initialElements = [
+  {
+    id: "1",
+    name: "Rectangle1",
+    type: "rectangle",
+    index: 1,
+    x: 100,
+    y: 100,
+    width: 150,
+    height: 100,
+    color: "#0000FF",
+  },
+  {
+    id: "2",
+    name: "Circle2",
+    type: "circle",
+    index: 2,
+    x: 300,
+    y: 300,
+    radius: 50,
+    color: "#FF0000",
+  },
+  {
+    id: "3",
+    name: "Triangle3",
+    type: "triangle",
+    index: 3,
+    points: [
+      { x: 500, y: 500 },
+      { x: 550, y: 600 },
+      { x: 450, y: 600 },
+    ],
+    color: "#00FF00",
+  },
+];
+
+const generateExponentialValues = () => {
+  const values = [];
+  for (let i = 20; i <= 1500; i *= 1.1) {
+    values.push(Math.round(i));
+  }
+  return values;
+};
+
+export default function Edit() {
+  const navigate = useNavigate();
+  const [elements, setElements] = useState(initialElements);
+  const [selectedElement, setSelectedElement] = useState(null);
+  const [anchorEl, setAnchorEl] = useState(null);
+
+  const updateElement = (key, value) => {
+    setSelectedElement({ ...selectedElement, [key]: value });
+    setElements((prev) =>
+      prev.map((el) =>
+        el.id === selectedElement.id ? { ...el, [key]: value } : el
+      )
+    );
+  };
+
+  const updateTrianglePoint = (index, key, value) => {
+    const updatedPoints = [...selectedElement.points];
+    updatedPoints[index][key] = value;
+    updateElement("points", updatedPoints);
+  };
+
+  const handleColorClick = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClosePopover = () => {
+    setAnchorEl(null);
+  };
+
+  const handleColorChange = (color) => {
+    setSelectedElement((prev) => {
+      const updatedElement = { ...prev, color: color.hex };
+      setElements((prevElements) =>
+        prevElements.map((el) =>
+          el.id === updatedElement.id ? updatedElement : el
+        )
+      );
+      return updatedElement;
+    });
+  };
+
+  const open = Boolean(anchorEl);
+
+  const saveAndPrintOrder = (updatedElements) => {
+    console.log("Nouvel ordre des éléments :", updatedElements);
+  };
+
+  const [isSaved, setIsSaved] = useState(true);
+  const [autoSave, setIsAutoSave] = useState(false);
+
+  const handleSave = () => {
+    console.log("Saving changes...");
+    setIsSaved(true);
+  };
+
+  const handleAddShape = (shapeType) => {
+    console.log(`Adding ${shapeType}...`);
+  };
+
+  const handlePreview = () => {
+    console.log("Previewing work...");
+  };
+
+  const handleDownload = () => {
+    console.log("Downloading work...");
+  };
+
+  const toggleAutoSave = () => {
+    console.log("autos save");
+    setIsAutoSave(!autoSave);
+  };
+
+  const [lineSize, setLineSize] = useState(20);
+  const [isDropdownVisible, setDropdownVisible] = useState(false);
+  const exponentialValues = generateExponentialValues();
+
+  const handleInputChange = (e) => {
+    const value = e.target.value;
+    if (value === "" || /^\d+$/.test(value)) {
+      setLineSize(value);
+    }
+  };
+
+  const handleBlur = () => {
+    const numericValue = Number(lineSize);
+    if (isNaN(numericValue) || numericValue < 20 || numericValue > 1500) {
+      setLineSize(20);
+    }
+    setTimeout(() => setDropdownVisible(false), 200);
+  };
+
+  const handleValueSelect = (value) => {
+    setLineSize(value);
+    setDropdownVisible(false);
+  };
+
+  const [color, setColor] = useState("#ffffff");
+  const [isColorPickerVisible, setColorPickerVisible] = useState(false);
+
+  const handleColorChangeNavBar = (newColor) => {
+    setColor(newColor.hex);
+  };
+
+  const handleBlurNavBar = () => {
+    if (!/^#([0-9A-F]{3}){1,2}$/i.test(color)) {
+      setColor("#ffffff");
+    }
+    setTimeout(() => setColorPickerVisible(false), 200);
+  };
+
+  return (
+    <div className="flex h-screen bg-gray-900 text-white">
+      
+{/*       
+//#region NavBar 
+*/}
+
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        padding={1}
+        bgcolor="gray.800"
+        borderBottom="1px solid gray"
+        color="white"
+        position="fixed"
+        top={0}
+        left={0}
+        width="100%"
+        zIndex={1000}
+        height="64px"
+      >
+        <div className="flex items-center space-x-4">
+          {/* Bouton Quitter */}
+          <Tooltip title="Revenir à l'accueil" arrow>
+            <button
+              className="p-2 rounded hover:bg-gray-700"
+              onClick={() => navigate(`/`)}
+            >
+              <ExitToAppIcon />
+            </button>
+          </Tooltip>
+
+          {/* Bouton Sauvegarde */}
+          <Tooltip title="Sauvegarder" arrow>
+            <button
+              className="p-2 rounded hover:bg-gray-700"
+              onClick={handleSave}
+            >
+              {isSaved ? <CheckCircleIcon /> : <SaveIcon />}
+            </button>
+          </Tooltip>
+
+          {/* Switch Auto-Save */}
+          <Tooltip title="Activer la sauvegarde automatique" arrow>
+            <div className="flex items-center space-x-2">
+              <span>Auto-Save</span>
+              <Switch
+                checked={autoSave}
+                onChange={toggleAutoSave}
+                color="primary"
+              />
+            </div>
+          </Tooltip>
+        </div>
+
+        <div className="flex items-center space-x-4">
+          {/* Boutons pour les Formes */}
+          <Tooltip title="Ajouter un cercle" arrow>
+            <button
+              className="p-2 rounded hover:bg-gray-700"
+              onClick={() => handleAddShape("circle")}
+            >
+              <CircleIcon />
+            </button>
+          </Tooltip>
+
+          <Tooltip title="Ajouter un rectangle" arrow>
+            <button
+              className="p-2 rounded hover:bg-gray-700"
+              onClick={() => handleAddShape("rectangle")}
+            >
+              <RectangleIcon />
+            </button>
+          </Tooltip>
+
+          <Tooltip title="Ajouter un triangle" arrow>
+            <button
+              className="p-2 rounded hover:bg-gray-700"
+              onClick={() => handleAddShape("triangle")}
+            >
+              <ChangeHistoryIcon />
+            </button>
+          </Tooltip>
+
+          <Tooltip title="Tracer une ligne de cercle" arrow>
+            <button
+              className="p-2 rounded hover:bg-gray-700"
+              onClick={() => handleAddShape("line")}
+            >
+              <CreateIcon />
+            </button>
+          </Tooltip>
+
+          {/* Range pour la Taille */}
+          <div className="relative">
+            <Tooltip title="Ajuster la taille des élément par défaut" arrow>
+              <input
+                id="line-size-input"
+                value={lineSize}
+                onChange={handleInputChange}
+                onFocus={() => setDropdownVisible(true)}
+                onBlur={handleBlur}
+                className="p-2 bg-gray-700 text-white rounded focus:outline-none w-24"
+                placeholder="Size"
+              />
+            </Tooltip>
+
+            {/* Liste déroulante */}
+            {isDropdownVisible && (
+              <ul
+                className="absolute bg-gray-700 text-white rounded shadow-lg max-h-80 overflow-y-auto w-24 mt-1"
+                style={{ zIndex: 1000 }}
+              >
+                {exponentialValues.map((value) => (
+                  <li
+                    key={value}
+                    onClick={() => handleValueSelect(value)}
+                    className="px-4 py-2 hover:bg-gray-600 cursor-pointer"
+                  >
+                    {value}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {/* Bouton Couleur */}
+          <div className="relative">
+            <Tooltip title="Couleur par défaut" arrow>
+              <div className="flex items-center gap-2">
+                {/* Bouton pour ouvrir le color picker */}
+                <button
+                  onClick={() => setColorPickerVisible(!isColorPickerVisible)}
+                  style={{
+                    backgroundColor: color,
+                    width: "32px",
+                    height: "32px",
+                    borderRadius: "4px",
+                    border: "1px solid #ccc",
+                  }}
+                />
+                {/* Champ texte pour l'hexadécimal */}
+                <input
+                  id="color-input"
+                  type="text"
+                  value={color}
+                  onChange={(e) => setColor(e.target.value)}
+                  onFocus={() => setColorPickerVisible(true)}
+                  onBlur={handleBlurNavBar}
+                  className="p-2 bg-gray-700 text-white rounded focus:outline-none w-32"
+                  placeholder="#FFFFFF"
+                />
+              </div>
+            </Tooltip>
+
+            {/* Color picker popup */}
+            {isColorPickerVisible && (
+              <div
+                className="absolute mt-2 p-2 bg-gray-800 rounded shadow-lg z-50"
+                style={{ top: "100%" }}
+              >
+                <ChromePicker
+                  color={color}
+                  onChange={handleColorChangeNavBar}
+                  disableAlpha
+                />
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center space-x-4">
+          {/* Bouton Aide */}
+          <Tooltip title="Page d'aide" arrow>
+            <button
+              className="p-2 rounded hover:bg-gray-700"
+              onClick={() => (window.location.href = "/help")}
+            >
+              <HelpIcon />
+            </button>
+          </Tooltip>
+
+          {/* Bouton Télécharger */}
+          <Tooltip title="Télécharger la texture" arrow>
+            <button
+              className="p-2 rounded hover:bg-gray-700"
+              onClick={handleDownload}
+            >
+              <GetAppIcon />
+            </button>
+          </Tooltip>
+
+          {/* Bouton Preview */}
+          <Tooltip title="Preview" arrow>
+            <button
+              className="p-2 rounded hover:bg-gray-700"
+              onClick={handlePreview}
+            >
+              <VisibilityIcon />
+            </button>
+          </Tooltip>
+        </div>
+      </Box>
+      
+{/*
+//#endregion
+//#region Sidebar
+*/}
+
+      <div className="flex flex-grow bg-gray-900 pt-16">
+        <Box className="w-64 bg-gray-800 border-l border-gray-700 overflow-y-auto">
+          <Typography variant="h6" className="p-4 text-white">
+            Elements
+          </Typography>
+
+          <div
+            className="p-4 space-y-2"
+            style={{ minHeight: "100px" }}
+            onDragOver={(e) => e.preventDefault()}
+          >
+            {elements
+              .sort((a, b) => a.index - b.index)
+              .map((el, index) => (
+                <div
+                  key={el.id}
+                  draggable
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData("text/plain", index);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const draggedIndex = parseInt(
+                      e.dataTransfer.getData("text/plain")
+                    );
+                    const targetIndex = index;
+
+                    const updatedElements = [...elements];
+                    const [draggedItem] = updatedElements.splice(
+                      draggedIndex,
+                      1
+                    );
+                    updatedElements.splice(targetIndex, 0, draggedItem);
+
+                    const reindexedElements = updatedElements.map(
+                      (item, idx) => ({
+                        ...item,
+                        index: idx + 1,
+                      })
+                    );
+
+                    setElements(reindexedElements);
+
+                    saveAndPrintOrder(reindexedElements);
+                  }}
+                  className="bg-gray-700 p-2 rounded shadow hover:bg-gray-600"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <div
+                    className="bg-gray-800 p-2 rounded cursor-grab mr-2"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      color: "white",
+                      fontWeight: "bold",
+                      minWidth: "30px",
+                      height: "30px",
+                    }}
+                  >
+                    <MoreVertIcon />
+                  </div>
+                  <div
+                    className="cursor-pointer"
+                    onClick={() => setSelectedElement(el)}
+                    style={{ flexGrow: 1 }}
+                  >
+                    {el.name}
+                  </div>
+                </div>
+              ))}
+          </div>
+        </Box>
+
+        {selectedElement && (
+          <Box
+            className="w-64 bg-gray-800 text-white border-l border-gray-700 relative"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              height: "100%",
+              width: "12%",
+            }}
+          >
+            <Box className="flex justify-between items-center p-2 border-b border-gray-700">
+              <Typography variant="h6">Edit Element</Typography>
+              <IconButton
+                className="text-white"
+                onClick={() => setSelectedElement(null)}
+              >
+                <CloseIcon sx={{ color: "#fff" }} />
+              </IconButton>
+            </Box>
+
+            <Box
+              style={{
+                flex: 1,
+                overflowY: "auto",
+                overflowX: "hidden",
+                padding: "16px",
+              }}
+            >
+              <Typography variant="subtitle1" gutterBottom>
+                Général
+              </Typography>
+              <Typography
+                variant="body2"
+                gutterBottom
+                style={{ marginBottom: "16px" }}
+              >
+                Name: {selectedElement.name}
+              </Typography>
+
+              <Typography variant="body1" className="mt-4">
+                Choose Color
+              </Typography>
+
+              <Box display="flex" alignItems="center" marginBottom="16px">
+                <Box
+                  style={{
+                    width: "30px",
+                    height: "30px",
+                    backgroundColor: selectedElement.color,
+                    marginRight: "10px",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                  }}
+                  onClick={handleColorClick}
+                />
+
+                <TextField
+                  label="Hex Color"
+                  fullWidth
+                  margin="normal"
+                  value={selectedElement.color}
+                  onChange={(e) =>
+                    setSelectedElement({
+                      ...selectedElement,
+                      color: e.target.value,
+                    })
+                  }
+                  InputLabelProps={{ style: { color: "white" } }}
+                  InputProps={{ style: { color: "white" } }}
+                />
+              </Box>
+
+              <Popover
+                open={open}
+                anchorEl={anchorEl}
+                onClose={handleClosePopover}
+                anchorOrigin={{
+                  vertical: "bottom",
+                  horizontal: "left",
+                }}
+                transformOrigin={{
+                  vertical: "top",
+                  horizontal: "left",
+                }}
+              >
+                <ChromePicker
+                  color={selectedElement.color}
+                  onChangeComplete={handleColorChange}
+                />
+              </Popover>
+
+              <Divider className="bg-gray-700 my-4" />
+
+              <Typography variant="subtitle1" gutterBottom>
+                Position
+              </Typography>
+              {selectedElement.type === "circle" && (
+                <>
+                  <TextField
+                    label="X"
+                    fullWidth
+                    margin="normal"
+                    type="number"
+                    value={selectedElement.x}
+                    onChange={(e) =>
+                      updateElement("x", parseInt(e.target.value))
+                    }
+                    InputLabelProps={{ style: { color: "white" } }}
+                    InputProps={{ style: { color: "white" } }}
+                  />
+                  <TextField
+                    label="Y"
+                    fullWidth
+                    margin="normal"
+                    type="number"
+                    value={selectedElement.y}
+                    onChange={(e) =>
+                      updateElement("y", parseInt(e.target.value))
+                    }
+                    InputLabelProps={{ style: { color: "white" } }}
+                    InputProps={{ style: { color: "white" } }}
+                  />
+                </>
+              )}
+              {selectedElement.type === "rectangle" && (
+                <>
+                  <TextField
+                    label="X (Top Left)"
+                    fullWidth
+                    margin="normal"
+                    type="number"
+                    value={selectedElement.x}
+                    onChange={(e) =>
+                      updateElement("x", parseInt(e.target.value))
+                    }
+                    InputLabelProps={{ style: { color: "white" } }}
+                    InputProps={{ style: { color: "white" } }}
+                  />
+                  <TextField
+                    label="Y (Top Left)"
+                    fullWidth
+                    margin="normal"
+                    type="number"
+                    value={selectedElement.y}
+                    onChange={(e) =>
+                      updateElement("y", parseInt(e.target.value))
+                    }
+                    InputLabelProps={{ style: { color: "white" } }}
+                    InputProps={{ style: { color: "white" } }}
+                  />
+                </>
+              )}
+              {selectedElement.type === "triangle" && (
+                <>
+                  {selectedElement.points.map((point, index) => (
+                    <Box key={index} className="mt-2">
+                      <Typography variant="body2">Point {index + 1}</Typography>
+                      <TextField
+                        label="X"
+                        fullWidth
+                        margin="normal"
+                        type="number"
+                        value={point.x}
+                        onChange={(e) =>
+                          updateTrianglePoint(
+                            index,
+                            "x",
+                            parseInt(e.target.value)
+                          )
+                        }
+                        InputLabelProps={{ style: { color: "white" } }}
+                        InputProps={{ style: { color: "white" } }}
+                      />
+                      <TextField
+                        label="Y"
+                        fullWidth
+                        margin="normal"
+                        type="number"
+                        value={point.y}
+                        onChange={(e) =>
+                          updateTrianglePoint(
+                            index,
+                            "y",
+                            parseInt(e.target.value)
+                          )
+                        }
+                        InputLabelProps={{ style: { color: "white" } }}
+                        InputProps={{ style: { color: "white" } }}
+                      />
+                    </Box>
+                  ))}
+                </>
+              )}
+
+              {(selectedElement.type === "circle" ||
+                selectedElement.type === "rectangle") && (
+                <>
+                  <Divider className="bg-gray-700 my-4" />
+
+                  <Typography variant="subtitle1" gutterBottom>
+                    Dimension
+                  </Typography>
+                  {selectedElement.type === "circle" && (
+                    <TextField
+                      label="Radius"
+                      fullWidth
+                      margin="normal"
+                      type="number"
+                      value={selectedElement.radius}
+                      onChange={(e) =>
+                        updateElement("radius", parseInt(e.target.value))
+                      }
+                      InputLabelProps={{ style: { color: "white" } }}
+                      InputProps={{ style: { color: "white" } }}
+                    />
+                  )}
+                  {selectedElement.type === "rectangle" && (
+                    <>
+                      <TextField
+                        label="Width"
+                        fullWidth
+                        margin="normal"
+                        type="number"
+                        value={selectedElement.width}
+                        onChange={(e) =>
+                          updateElement("width", parseInt(e.target.value))
+                        }
+                        InputLabelProps={{ style: { color: "white" } }}
+                        InputProps={{ style: { color: "white" } }}
+                      />
+                      <TextField
+                        label="Height"
+                        fullWidth
+                        margin="normal"
+                        type="number"
+                        value={selectedElement.height}
+                        onChange={(e) =>
+                          updateElement("height", parseInt(e.target.value))
+                        }
+                        InputLabelProps={{ style: { color: "white" } }}
+                        InputProps={{ style: { color: "white" } }}
+                      />
+                    </>
+                  )}
+                </>
+              )}
+            </Box>
+          </Box>
+        )}
+      </div>
+
+{/*
+//#endregion
+//#region Zone déssin
+*/}
+      <div className="absolute top-16 bottom-0 left-64 right-0 overflow-hidden bg-emerald-900">
+
+
+{/*
+
+
+
+ */}
+
+
+      </div>
+    </div>
+  );
+}

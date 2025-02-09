@@ -12,6 +12,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import Loading from './loading/Loading';
+import BackButton from './BackButton';
 
 const darkTheme = createTheme({
     palette: {
@@ -165,7 +166,7 @@ const TextureSelect = () => {
             
             showSnackbar('Fonctionnalité à implémenter: modifier une textutre.', 'info');
 
-            // navigate(`/edit`);
+            navigate(`/edit`);
         } else {
             showSnackbar('Texture sélectionnée introuvable.', 'error');
         }
@@ -290,6 +291,7 @@ const TextureSelect = () => {
                     position: 'relative',
                 }}
             >
+                <BackButton /> 
                 <div
                     style={{
                         display: 'flex',
@@ -322,7 +324,7 @@ const TextureSelect = () => {
                             color: '#E5E7EB',
                         }}
                     >
-                        Créé ou sélectionne la texture que tu veux modifier
+                        Crée ou sélectionne la texture que tu veux modifier
                     </h1>
 
                     {error && <Typography color="error">Erreur: {error}</Typography>}

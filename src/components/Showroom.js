@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Canvas, useLoader, extend, useFrame, useThree } from '@react-three/fiber';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader';
 import { TextureLoader } from 'three/src/loaders/TextureLoader';
@@ -87,17 +87,6 @@ function CameraControls({ minDistance = 300, maxDistance = 600, onCameraChange }
   );
 }
 
-function LightCone() {
-    const coneRef = useRef();
-
-    return (
-    <mesh ref={coneRef} position={[0, 400, 0]} rotation={[Math.PI / 100, 0, 0]}>
-        <coneGeometry args={[400, 800, 64]} /> {/* Rayon de la base, hauteur, segments */}
-        <meshBasicMaterial color={new THREE.Color(1, 0.6, 0)} opacity={0.3} transparent={true} />
-    </mesh>
-    );
-}
-  
 function Lighting() {
     return (
       <>
