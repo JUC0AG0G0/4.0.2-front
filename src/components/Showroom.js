@@ -1,45 +1,53 @@
-import React, { useRef, useEffect, useState } from 'react';
-import { Canvas, useLoader, extend, useFrame, useThree } from '@react-three/fiber';
-import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader';
-import { TextureLoader } from 'three/src/loaders/TextureLoader';
-import { OrbitControls as ThreeOrbitControls } from 'three/examples/jsm/controls/OrbitControls';
-import { useNavigate } from 'react-router-dom';
-import { Ground } from './floor/Ground';
-import * as THREE from 'three';
-import BackButton from './BackButton';
+import React, { useRef, useEffect, useState } from "react";
+import {
+  Canvas,
+  useLoader,
+  extend,
+  useFrame,
+  useThree,
+} from "@react-three/fiber";
+import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader";
+import { TextureLoader } from "three/src/loaders/TextureLoader";
+import { OrbitControls as ThreeOrbitControls } from "three/examples/jsm/controls/OrbitControls";
+import { useNavigate } from "react-router-dom";
+import { Ground } from "./floor/Ground";
+import * as THREE from "three";
+import BackButton from "./BackButton";
 
 extend({ OrbitControls: ThreeOrbitControls });
 
 const lireCookie = (nom) => {
-  return document.cookie
-    .split("; ")
-    .find((row) => row.startsWith(nom + "="))
-    ?.split("=")[1] || "false";
+  return (
+    document.cookie
+      .split("; ")
+      .find((row) => row.startsWith(nom + "="))
+      ?.split("=")[1] || "false"
+  );
 };
 
 function getCarAndTexture() {
-    const getCookie = (name) => {
-        const cookies = document.cookie.split('; ');
-        for (const cookie of cookies) {
-            const [key, value] = cookie.split('=');
-            if (key === name) return decodeURIComponent(value);
-        }
-        return null;
-    };
-
-    const carTextureSelected = getCookie('carTextureSelected');
-    if (!carTextureSelected) {
-        window.location.href = '/';
-        return;
+  const getCookie = (name) => {
+    const cookies = document.cookie.split("; ");
+    for (const cookie of cookies) {
+      const [key, value] = cookie.split("=");
+      if (key === name) return decodeURIComponent(value);
     }
+    return null;
+  };
 
-    const parts = carTextureSelected.split(',');
-    if (parts.length >= 3) {
-        return parts[2];
-    } else {
-        console.error('Format du cookie carTextureSelected invalide.');
-        window.location.href = '/';
-    }
+  const carTextureSelected = getCookie("carTextureSelected");
+  if (!carTextureSelected) {
+    window.location.href = "/";
+    return;
+  }
+
+  const parts = carTextureSelected.split(",");
+  if (parts.length >= 3) {
+    return parts[2];
+  } else {
+    console.error("Format du cookie carTextureSelected invalide.");
+    window.location.href = "/";
+  }
 }
 
 function Model({ carSelected }) {
@@ -57,13 +65,17 @@ function Model({ carSelected }) {
   return <primitive object={obj} />;
 }
 
-function CameraControls({ minDistance = 300, maxDistance = 600, onCameraChange }) {
+function CameraControls({
+  minDistance = 300,
+  maxDistance = 600,
+  onCameraChange,
+}) {
   const controlsRef = useRef();
   const { camera, gl } = useThree();
 
   useEffect(() => {
     camera.position.set(200, 200, 300);
-    camera.far = 3300
+    camera.far = 3300;
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   }, [camera]);
@@ -96,34 +108,32 @@ function CameraControls({ minDistance = 300, maxDistance = 600, onCameraChange }
 }
 
 function Lighting() {
-    return (
-      <>
-        <directionalLight
-          position={[0, 10, 0]}
-          intensity={1}
-          castShadow
-          shadow-mapSize-width={2048}
-          shadow-mapSize-height={2048}
-          shadow-camera-near={0.1}
-          shadow-camera-far={1000}
-          shadow-camera-left={-500}
-          shadow-camera-right={500}
-          shadow-camera-top={500}
-          shadow-camera-bottom={-500}
-        />
-        <ambientLight intensity={0} />
-        <spotLight
-          position={[100, 100, 100]}
-          angle={0.15}
-          penumbra={0.5}
-          intensity={8}
-          castShadow
-        />
-      </>
-    );
-  }
-  
-
+  return (
+    <>
+      <directionalLight
+        position={[0, 10, 0]}
+        intensity={1}
+        castShadow
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-camera-near={0.1}
+        shadow-camera-far={1000}
+        shadow-camera-left={-500}
+        shadow-camera-right={500}
+        shadow-camera-top={500}
+        shadow-camera-bottom={-500}
+      />
+      <ambientLight intensity={0} />
+      <spotLight
+        position={[100, 100, 100]}
+        angle={0.15}
+        penumbra={0.5}
+        intensity={8}
+        castShadow
+      />
+    </>
+  );
+}
 
 function MovingShapes() {
   const shapeRef = useRef();
@@ -144,15 +154,15 @@ function MovingShapes() {
 }
 
 function BlackSphere() {
-    const sphereRef = useRef();
-    
-    return (
-      <mesh ref={sphereRef} scale={[2000, 2000, 2000]} position={[0, 0, 0]}>
-        <sphereGeometry args={[1, 32, 32]} />
-        <meshStandardMaterial color="black" side={THREE.BackSide} />
-      </mesh>
-    );
-  }
+  const sphereRef = useRef();
+
+  return (
+    <mesh ref={sphereRef} scale={[2000, 2000, 2000]} position={[0, 0, 0]}>
+      <sphereGeometry args={[1, 32, 32]} />
+      <meshStandardMaterial color="black" side={THREE.BackSide} />
+    </mesh>
+  );
+}
 
 function Showroom({ minZoom, maxZoom }) {
   const navigate = useNavigate();
@@ -180,7 +190,7 @@ function Showroom({ minZoom, maxZoom }) {
   return (
     <div className="h-screen w-screen">
       {!isEditMode && <BackButton />}
-      <Canvas style={{ background: 'black' }}>
+      <Canvas style={{ background: "black" }}>
         <Lighting />
         <BlackSphere />
         <ambientLight intensity={0.9} />
@@ -192,6 +202,6 @@ function Showroom({ minZoom, maxZoom }) {
       </Canvas>
     </div>
   );
-};
+}
 
 export default Showroom;

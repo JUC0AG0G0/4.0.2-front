@@ -1,5 +1,5 @@
-import React, { useRef, useEffect } from 'react';
-import * as THREE from 'three';
+import React, { useRef, useEffect } from "react";
+import * as THREE from "three";
 
 const Scene = () => {
   const mountRef = useRef(null);
