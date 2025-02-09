@@ -6,6 +6,7 @@ import { OrbitControls as ThreeOrbitControls } from 'three/examples/jsm/controls
 import { useNavigate } from 'react-router-dom';
 import { Ground } from './floor/Ground';
 import * as THREE from 'three';
+import BackButton from './BackButton';
 
 extend({ OrbitControls: ThreeOrbitControls });
 
@@ -158,6 +159,7 @@ function Showroom({ minZoom, maxZoom }) {
 
   return (
     <div className="h-screen w-screen">
+      <BackButton /> 
       <Canvas style={{ background: 'black' }}>
         <Lighting />
         <BlackSphere />

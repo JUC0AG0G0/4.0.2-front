@@ -5,7 +5,6 @@ import {
   TextField,
   Typography,
   IconButton,
-  Divider,
   Popover,
   Tooltip,
   Switch,
@@ -25,42 +24,6 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import HelpIcon from "@mui/icons-material/Help";
 import CreateIcon from "@mui/icons-material/Create";
 import Button from "@mui/material/Button";
-
-const initialElements = [
-  {
-    id: "1",
-    name: "Rectangle1",
-    type: "rectangle",
-    index: 1,
-    x: 100,
-    y: 100,
-    width: 150,
-    height: 100,
-    color: "#0000FF",
-  },
-  {
-    id: "2",
-    name: "Circle2",
-    type: "circle",
-    index: 2,
-    x: 300,
-    y: 300,
-    radius: 50,
-    color: "#FF0000",
-  },
-  {
-    id: "3",
-    name: "Triangle3",
-    type: "triangle",
-    index: 3,
-    points: [
-      { x: 500, y: 500 },
-      { x: 550, y: 600 },
-      { x: 450, y: 600 },
-    ],
-    color: "#00FF00",
-  },
-];
 
 const generateExponentialValues = () => {
   const values = [];

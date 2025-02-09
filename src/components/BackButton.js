@@ -27,6 +27,7 @@ const BackButton = () => {
         transition-all duration-300
         ${isVisible ? 'opacity-100' : 'opacity-0'}
         hover:shadow-[0_0_10px_2px_rgba(255,255,255,0.9)]
+        z-50
       `}
       style={{
         pointerEvents: isVisible ? 'auto' : 'none',
