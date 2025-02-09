@@ -24,6 +24,7 @@ import GetAppIcon from "@mui/icons-material/GetApp";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import HelpIcon from "@mui/icons-material/Help";
 import CreateIcon from "@mui/icons-material/Create";
+import zIndex from "@mui/material/styles/zIndex";
 
 const initialElements = [
   {
@@ -71,7 +72,7 @@ const generateExponentialValues = () => {
 
 export default function Edit() {
   const navigate = useNavigate();
-  const [elements, setElements] = useState(initialElements);
+  const [elements, setElements] = useState([]);
   const [selectedElement, setSelectedElement] = useState(null);
   const [anchorEl, setAnchorEl] = useState(null);
 
@@ -125,7 +126,34 @@ export default function Edit() {
   };
 
   const handleAddShape = (shapeType) => {
-    console.log(`Adding ${shapeType}...`);
+    const newId = elements.length + 1;
+    const newElement = {
+      id: newId.toString(),
+      name: `${shapeType.charAt(0).toUpperCase() + shapeType.slice(1)}${newId}`,
+      type: shapeType,
+      index: newId,
+      color: color, // Utiliser la couleur de la navbar
+    };
+
+    // Définir les propriétés spécifiques en fonction du type de forme
+    if (shapeType === "rectangle") {
+      newElement.x = 100;
+      newElement.y = 100;
+      newElement.width = 150; // Taille par défaut
+      newElement.height = 100;
+    } else if (shapeType === "circle") {
+      newElement.x = 200;
+      newElement.y = 200;
+      newElement.radius = 50; // Taille par défaut
+    } else if (shapeType === "triangle") {
+      newElement.points = [
+        { x: 300, y: 300 },
+        { x: 350, y: 400 },
+        { x: 250, y: 400 },
+      ];
+    }
+
+    setElements([...elements, newElement]);
   };
 
   const handlePreview = () => {
@@ -181,8 +209,7 @@ export default function Edit() {
 
   return (
     <div className="flex h-screen bg-gray-900 text-white">
-      
-{/*       
+      {/*       
 //#region NavBar 
 */}
 
@@ -383,8 +410,8 @@ export default function Edit() {
           </Tooltip>
         </div>
       </Box>
-      
-{/*
+
+      {/*
 //#endregion
 //#region Sidebar
 */}
@@ -475,6 +502,7 @@ export default function Edit() {
               flexDirection: "column",
               height: "100%",
               width: "12%",
+              zIndex: "10"
             }}
           >
             <Box className="flex justify-between items-center p-2 border-b border-gray-700">
@@ -718,19 +746,11 @@ export default function Edit() {
         )}
       </div>
 
-{/*
+      {/*
 //#endregion
 //#region Zone déssin
 */}
       <div className="absolute top-16 bottom-0 left-64 right-0 overflow-hidden bg-emerald-900">
-
-
-{/*
-
-
-
- */}
-
 
       </div>
     </div>
