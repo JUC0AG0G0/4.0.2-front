@@ -158,12 +158,23 @@ export default function Edit() {
 
   const handleRemoveShape = (shapeId) => {
     setIsSaved(false);
-
-    // Logique de suppression
+    setElements((prevElements) =>
+      prevElements.filter((el) => el.id !== shapeId)
+    );
+    setSelectedElement(null);
   };
 
   const handlePreview = () => {
-    console.log("Previewing work...");
+    let url = window.location.origin + "/showroom";
+
+    let options =
+      "width=800,height=600,left=100,top=100,resizable=yes,scrollbars=yes";
+
+    let maPopup = window.open(url, "maPopup", options);
+
+    if (!maPopup || maPopup.closed || typeof maPopup.closed == "undefined") {
+      alert("La popup a été bloquée par le navigateur.");
+    }
   };
 
   const handleDownload = () => {
@@ -735,7 +746,12 @@ export default function Edit() {
                   )}
                 </>
               )}
-              <Button variant="contained" color="error" className="w-full">
+              <Button
+                variant="contained"
+                color="error"
+                className="w-full"
+                onClick={() => handleRemoveShape(selectedElement.id)}
+              >
                 Delete element
               </Button>
             </Box>
