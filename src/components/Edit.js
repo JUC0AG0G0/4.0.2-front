@@ -24,7 +24,7 @@ import GetAppIcon from "@mui/icons-material/GetApp";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import HelpIcon from "@mui/icons-material/Help";
 import CreateIcon from "@mui/icons-material/Create";
-import zIndex from "@mui/material/styles/zIndex";
+import Button from "@mui/material/Button";
 
 const initialElements = [
   {
@@ -126,25 +126,25 @@ export default function Edit() {
   };
 
   const handleAddShape = (shapeType) => {
+    setIsSaved(false);
     const newId = elements.length + 1;
     const newElement = {
       id: newId.toString(),
       name: `${shapeType.charAt(0).toUpperCase() + shapeType.slice(1)}${newId}`,
       type: shapeType,
       index: newId,
-      color: color, // Utiliser la couleur de la navbar
+      color: color,
     };
 
-    // Définir les propriétés spécifiques en fonction du type de forme
     if (shapeType === "rectangle") {
       newElement.x = 100;
       newElement.y = 100;
-      newElement.width = 150; // Taille par défaut
+      newElement.width = 150;
       newElement.height = 100;
     } else if (shapeType === "circle") {
       newElement.x = 200;
       newElement.y = 200;
-      newElement.radius = 50; // Taille par défaut
+      newElement.radius = 50;
     } else if (shapeType === "triangle") {
       newElement.points = [
         { x: 300, y: 300 },
@@ -154,6 +154,12 @@ export default function Edit() {
     }
 
     setElements([...elements, newElement]);
+  };
+
+  const handleRemoveShape = (shapeId) => {
+    setIsSaved(false);
+
+    // Logique de suppression
   };
 
   const handlePreview = () => {
@@ -493,7 +499,10 @@ export default function Edit() {
               ))}
           </div>
         </Box>
-
+        {/*
+//#endregion
+//#region Edit Element
+*/}
         {selectedElement && (
           <Box
             className="w-64 bg-gray-800 text-white border-l border-gray-700 relative"
@@ -502,7 +511,7 @@ export default function Edit() {
               flexDirection: "column",
               height: "100%",
               width: "12%",
-              zIndex: "10"
+              zIndex: "10",
             }}
           >
             <Box className="flex justify-between items-center p-2 border-b border-gray-700">
@@ -524,18 +533,7 @@ export default function Edit() {
               }}
             >
               <Typography variant="subtitle1" gutterBottom>
-                Général
-              </Typography>
-              <Typography
-                variant="body2"
-                gutterBottom
-                style={{ marginBottom: "16px" }}
-              >
-                Name: {selectedElement.name}
-              </Typography>
-
-              <Typography variant="body1" className="mt-4">
-                Choose Color
+                Color
               </Typography>
 
               <Box display="flex" alignItems="center" marginBottom="16px">
@@ -585,8 +583,6 @@ export default function Edit() {
                   onChangeComplete={handleColorChange}
                 />
               </Popover>
-
-              <Divider className="bg-gray-700 my-4" />
 
               <Typography variant="subtitle1" gutterBottom>
                 Position
@@ -692,8 +688,6 @@ export default function Edit() {
               {(selectedElement.type === "circle" ||
                 selectedElement.type === "rectangle") && (
                 <>
-                  <Divider className="bg-gray-700 my-4" />
-
                   <Typography variant="subtitle1" gutterBottom>
                     Dimension
                   </Typography>
@@ -741,6 +735,9 @@ export default function Edit() {
                   )}
                 </>
               )}
+              <Button variant="contained" color="error" className="w-full">
+                Delete element
+              </Button>
             </Box>
           </Box>
         )}
@@ -750,9 +747,7 @@ export default function Edit() {
 //#endregion
 //#region Zone déssin
 */}
-      <div className="absolute top-16 bottom-0 left-64 right-0 overflow-hidden bg-emerald-900">
-
-      </div>
+      <div className="absolute top-16 bottom-0 left-64 right-0 overflow-hidden bg-emerald-900"></div>
     </div>
   );
 }
