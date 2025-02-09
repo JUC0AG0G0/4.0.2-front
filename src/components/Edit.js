@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Box,
@@ -38,6 +38,14 @@ export default function Edit() {
   const [elements, setElements] = useState([]);
   const [selectedElement, setSelectedElement] = useState(null);
   const [anchorEl, setAnchorEl] = useState(null);
+
+  useEffect(() => {
+    document.cookie = "onEditPage=true; path=/; max-age=86400";
+
+    return () => {
+      document.cookie = "onEditPage=; path=/; max-age=0";
+    };
+  }, []);
 
   const updateElement = (key, value) => {
     setSelectedElement({ ...selectedElement, [key]: value });

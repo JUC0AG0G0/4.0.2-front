@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { Canvas, useLoader, extend, useFrame, useThree } from '@react-three/fiber';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader';
 import { TextureLoader } from 'three/src/loaders/TextureLoader';
@@ -9,6 +9,13 @@ import * as THREE from 'three';
 import BackButton from './BackButton';
 
 extend({ OrbitControls: ThreeOrbitControls });
+
+const lireCookie = (nom) => {
+  return document.cookie
+    .split("; ")
+    .find((row) => row.startsWith(nom + "="))
+    ?.split("=")[1] || "false";
+};
 
 function getCarAndTexture() {
     const getCookie = (name) => {
@@ -157,9 +164,22 @@ function Showroom({ minZoom, maxZoom }) {
     }
   }, [carSelected]);
 
+  const [isEditMode, setIsEditMode] = useState(false);
+
+  useEffect(() => {
+    if (!carSelected) {
+      navigate(`/`);
+    }
+  }, [carSelected, navigate]);
+
+  useEffect(() => {
+    // Vérifie si on est en mode édition
+    setIsEditMode(lireCookie("onEditPage") === "true");
+  }, []);
+
   return (
     <div className="h-screen w-screen">
-      <BackButton /> 
+      {!isEditMode && <BackButton />}
       <Canvas style={{ background: 'black' }}>
         <Lighting />
         <BlackSphere />
