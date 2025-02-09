@@ -107,7 +107,7 @@ export default function Edit() {
     } else if (shapeType === "circle") {
       newElement.x = 200;
       newElement.y = 200;
-      newElement.radius = 50;
+      newElement.radius = lineSize;
     } else if (shapeType === "triangle") {
       newElement.points = [
         { x: 300, y: 300 },
