@@ -989,20 +989,6 @@ export default function Edit() {
             maxScale={5}
             initialScale={0.5}
             centerOnInit={true}
-            onInit={() => console.log("Initialized")}
-            onPanning={() => console.log("Panning")}
-            onPanningStart={() => console.log("Panning Start")}
-            onPanningStop={() => console.log("Panning Stop")}
-            onPinching={() => console.log("Pinching")}
-            onPinchingStart={() => console.log("Pinching Start")}
-            onPinchingStop={() => console.log("Pinching Stop")}
-            onTransformed={() => console.log("Transformed")}
-            onWheel={() => console.log("Wheel")}
-            onWheelStart={() => console.log("Wheel Start")}
-            onWheelStop={() => console.log("Wheel Stop")}
-            onZoom={() => console.log("Zoom")}
-            onZoomStart={() => console.log("Zoom Start")}
-            onZoomStop={() => console.log("Zoom Stop")}
           >
             <TransformComponent>
               <div
