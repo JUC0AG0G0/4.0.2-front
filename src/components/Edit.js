@@ -339,7 +339,7 @@ export default function Edit() {
     setSnackbar({ ...snackbar, open: false });
   };
 
-  const [gridBaseTexture, setGridBaseTexture] = useState(false);
+  const [gridBaseTexture, setGridBaseTexture] = useState(true);
 
   const HandleGridBaseTexture = () => {
     setGridBaseTexture(!gridBaseTexture);
@@ -539,7 +539,10 @@ export default function Edit() {
             </Tooltip>
 
             {/* Bouton calque */}
-            <Tooltip title="calque" arrow>
+            <Tooltip
+              title={gridBaseTexture ? "Enlever calque" : "Afficher calque"}
+              arrow
+            >
               <button
                 className="p-2 rounded hover:bg-gray-700"
                 onClick={HandleGridBaseTexture}
@@ -950,11 +953,13 @@ export default function Edit() {
                   transform: "translate(0, -50%)",
                 }}
               >
-                <img
-                  src="https://helpx.adobe.com/content/dam/help/en/photoshop/using/convert-color-image-black-white/jcr_content/main-pars/before_and_after/image-before/Landscape-Color.jpg"
-                  alt="Zoomable"
-                  className="w-full h-full object-contain select-none"
-                />
+                {gridBaseTexture && (
+                  <img
+                    src="https://helpx.adobe.com/content/dam/help/en/photoshop/using/convert-color-image-black-white/jcr_content/main-pars/before_and_after/image-before/Landscape-Color.jpg"
+                    alt="Zoomable"
+                    className="w-full h-full object-contain select-none"
+                  />
+                )}
               </div>
             </TransformComponent>
           </TransformWrapper>
