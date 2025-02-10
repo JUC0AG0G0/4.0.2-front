@@ -31,6 +31,7 @@ import GridOnIcon from "@mui/icons-material/GridOn";
 import GridOffIcon from "@mui/icons-material/GridOff";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import { height } from "@mui/system";
+import { CoPresent } from "@mui/icons-material";
 
 const darkTheme = createTheme({
   palette: {
@@ -344,6 +345,33 @@ export default function Edit() {
   const HandleGridBaseTexture = () => {
     setGridBaseTexture(!gridBaseTexture);
   };
+
+  const [carfull_name, setCarfull_name] = useState();
+
+  useEffect(() => {
+    const getCookie = (name) => {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(";").shift();
+      return null;
+    };
+
+    const carTextureCookie = getCookie("carTextureSelected");
+
+    if (carTextureCookie) {
+      const decodedCookie = decodeURIComponent(carTextureCookie);
+      const carInfo = decodedCookie.split(",");
+
+      if (carInfo.length > 2) {
+        console.log("Nom complet de la voiture extrait du cookie:", carInfo[2]);
+        setCarfull_name(carInfo[2]);
+      } else {
+        console.error("Le format du cookie n'est pas correct");
+      }
+    } else {
+      console.error("Cookie 'carTextureSelected' introuvable");
+    }
+  }, []);
 
   return (
     <ThemeProvider theme={darkTheme}>
@@ -953,9 +981,9 @@ export default function Edit() {
                   transform: "translate(0, -50%)",
                 }}
               >
-                {gridBaseTexture && (
+                {gridBaseTexture && carfull_name && (
                   <img
-                    src="https://helpx.adobe.com/content/dam/help/en/photoshop/using/convert-color-image-black-white/jcr_content/main-pars/before_and_after/image-before/Landscape-Color.jpg"
+                    src={`/model/Texture/${carfull_name}.png`}
                     alt="Zoomable"
                     className="w-full h-full object-contain select-none"
                   />
