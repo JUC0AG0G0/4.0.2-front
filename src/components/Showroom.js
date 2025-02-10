@@ -25,6 +25,10 @@ const lireCookie = (nom) => {
   );
 };
 
+function getLocalStorageTexture() {
+  return localStorage.getItem("editedtexture");
+}
+
 function getCarAndTexture() {
   const getCookie = (name) => {
     const cookies = document.cookie.split("; ");
@@ -50,20 +54,44 @@ function getCarAndTexture() {
   }
 }
 
-function Model({ carSelected }) {
+function Model({ carSelected, isEditMode }) {
   const objPath = `/model/3D/${carSelected}.obj`;
-  const texturePath = `/model/Texture/${carSelected}.png`;
+  const defaultTexturePath = `/model/Texture/${carSelected}.png`;
+
   const obj = useLoader(OBJLoader, objPath);
-  const texture = useLoader(TextureLoader, texturePath);
+  const defaultTexture = useLoader(TextureLoader, defaultTexturePath);
+  const [customTexture, setCustomTexture] = useState(null);
+
+  useEffect(() => {
+    if (isEditMode) {
+      const localTexture = localStorage.getItem("editedtexture");
+      if (localTexture) {
+        const image = new Image();
+        image.src = localTexture;
+
+        image.onload = () => {
+          const texture = new THREE.Texture(image);
+          texture.needsUpdate = true;
+          setCustomTexture(texture);
+        };
+      }
+    }
+  }, [isEditMode]);
 
   useEffect(() => {
     obj.traverse((child) => {
-      if (child.isMesh) child.material.map = texture;
+      if (child.isMesh) {
+        child.material = new THREE.MeshStandardMaterial({
+          map: isEditMode && customTexture ? customTexture : defaultTexture,
+        });
+        child.material.needsUpdate = true;
+      }
     });
-  }, [obj, texture]);
+  }, [obj, defaultTexture, customTexture, isEditMode]);
 
   return <primitive object={obj} />;
 }
+
 
 function CameraControls({
   minDistance = 300,
@@ -198,7 +226,8 @@ function Showroom({ minZoom, maxZoom }) {
         <MovingShapes />
         <CameraControls minDistance={minZoom} maxDistance={maxZoom} />
         <Ground />
-        {carSelected && <Model carSelected={carSelected} />}
+        {carSelected && <Model carSelected={carSelected} isEditMode={isEditMode} />}
+
       </Canvas>
     </div>
   );

@@ -92,10 +92,8 @@ export default function Edit() {
 
   const handleSave = () => {
     console.log("Saving changes...");
-
-    
+    handleGenerateImage();
     // Logique d'enregistrement
-
 
     setIsSaved(true);
   };
@@ -197,6 +195,41 @@ export default function Edit() {
       setColor("#ffffff");
     }
     setTimeout(() => setColorPickerVisible(false), 200);
+  };
+
+  const handleGenerateImage = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 2048;
+    canvas.height = 2048;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    elements.forEach((el) => {
+      ctx.fillStyle = el.color;
+
+      if (el.type === "rectangle") {
+        ctx.fillRect(el.x, el.y, el.width, el.height);
+      } else if (el.type === "circle") {
+        ctx.beginPath();
+        ctx.arc(el.x, el.y, el.radius, 0, 2 * Math.PI);
+        ctx.fill();
+      } else if (el.type === "triangle") {
+        ctx.beginPath();
+        ctx.moveTo(el.points[0].x, el.points[0].y);
+        ctx.lineTo(el.points[1].x, el.points[1].y);
+        ctx.lineTo(el.points[2].x, el.points[2].y);
+        ctx.closePath();
+        ctx.fill();
+      }
+    });
+
+    const imageData = canvas.toDataURL("image/png");
+
+    localStorage.setItem("editedtexture", imageData);
+
+    alert("Image générée et enregistrée dans le Local Storage !");
   };
 
   return (
