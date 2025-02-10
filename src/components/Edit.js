@@ -442,7 +442,7 @@ export default function Edit() {
             </Tooltip>
 
             {/* Bouton Sauvegarde */}
-            <Tooltip title="Sauvegarder" arrow>
+            <Tooltip title={isSaved ? "Enregistrer" : "Sauvegarder"} arrow>
               <button
                 className="p-2 rounded hover:bg-gray-700"
                 onClick={handleSave}
