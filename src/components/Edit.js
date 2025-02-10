@@ -27,6 +27,9 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import HelpIcon from "@mui/icons-material/Help";
 import CreateIcon from "@mui/icons-material/Create";
 import Button from "@mui/material/Button";
+import GridOnIcon from "@mui/icons-material/GridOn";
+import GridOffIcon from "@mui/icons-material/GridOff";
+import { GridOff } from "@mui/icons-material";
 
 const darkTheme = createTheme({
   palette: {
@@ -335,6 +338,12 @@ export default function Edit() {
     setSnackbar({ ...snackbar, open: false });
   };
 
+  const [gridBaseTexture, setGridBaseTexture] = useState(false);
+
+  const HandleGridBaseTexture = () => {
+    setGridBaseTexture(!gridBaseTexture);
+  };
+
   return (
     <ThemeProvider theme={darkTheme}>
       <div className="flex h-screen bg-gray-900 text-white">
@@ -525,6 +534,16 @@ export default function Edit() {
                 }
               >
                 <HelpIcon />
+              </button>
+            </Tooltip>
+
+            {/* Bouton calque */}
+            <Tooltip title="calque" arrow>
+              <button
+                className="p-2 rounded hover:bg-gray-700"
+                onClick={HandleGridBaseTexture}
+              >
+                {gridBaseTexture ? <GridOffIcon /> : <GridOnIcon />}
               </button>
             </Tooltip>
 
