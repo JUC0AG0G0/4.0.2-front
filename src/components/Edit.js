@@ -419,6 +419,8 @@ export default function Edit() {
       setOriginalTexture(elements);
       handleGenerateImage();
       setIsSaved(true);
+      setElementEditAllFalse();
+      setElementEditPatchS(false);
       showSnackbar("Changements bien enregistrés", "info");
     } else {
       showSnackbar("Erreur lors de l'enregistrement", "error");
@@ -430,6 +432,49 @@ export default function Edit() {
   const [elementEditPatch, setElementEditPatch] = useState(false);
   const [elementEditDelete, setElementEditDelete] = useState(false);
   const [elementEditCreate, setElementEditCreate] = useState(false);
+  const [modifiedElementId, setModifiedElementId] = useState(null);
+
+  const setElementEditPatchSLogic = () => {
+    setElementEditPatchS(true);
+    setElementEditAllFalse();
+  };
+
+  const setElementEditPatchLogic = (id) => {
+    if (elementEditPatchS) return;
+    if (modifiedElementId && modifiedElementId !== id) {
+      setElementEditPatchS(true);
+      setElementEditAllFalse();
+    } else if (!modifiedElementId) {
+      setModifiedElementId(id);
+      setElementEditPatch(true);
+    }
+  };
+
+  const setElementEditDeleteLogic = (id) => {
+    if (elementEditPatchS) return;
+    if (modifiedElementId && modifiedElementId !== id) {
+      setElementEditPatchS(true);
+      setElementEditAllFalse();
+    } else if (modifiedElementId == null) {
+      setModifiedElementId(id);
+      setElementEditDelete(true);
+    }
+  };
+
+  const setElementEditCreateLogic = (id) => {
+    if (elementEditPatchS) return;
+    if (!modifiedElementId) {
+      setModifiedElementId(id);
+      setElementEditCreate(true);
+    }
+  };
+
+  const setElementEditAllFalse = () => {
+      setModifiedElementId(null);
+      setElementEditCreate(false);
+      setElementEditDelete(false);
+      setElementEditPatch(false);
+  };
 
   // fonction qui definit quelle méthode de sauvegarede a utilisé
   const desicionTypeRequestToSave = async () => {
