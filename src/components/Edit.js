@@ -440,16 +440,19 @@ export default function Edit() {
   const [elementEditCreate, setElementEditCreate] = useState(false);
   const [modifiedElementId, setModifiedElementId] = useState(null);
 
-  const setElementEditPatchSLogic = () => { // A placer (changement d'ordre)
-    if(!elementEditPatchS) {
+  const setElementEditPatchSLogic = () => {
+    // A placer (changement d'ordre)
+    if (!elementEditPatchS) {
       setElementEditPatchS(true);
       setElementEditAllFalse();
     }
   };
 
-  const setElementEditPatchLogic = (id) => { // A placer (edition)
+  const setElementEditPatchLogic = (id) => {
+    // A placer (edition)
     if (elementEditPatchS) return;
-    if (elementEditCreate && modifiedElementId && modifiedElementId !== id) return;
+    if (elementEditCreate && modifiedElementId && modifiedElementId !== id)
+      return;
     if (modifiedElementId && modifiedElementId !== id) {
       setElementEditPatchS(true);
       setElementEditAllFalse();
@@ -459,7 +462,8 @@ export default function Edit() {
     }
   };
 
-  const setElementEditDeleteLogic = (id) => { // A placer (supression)
+  const setElementEditDeleteLogic = (id) => {
+    // A placer (supression)
     if (elementEditPatchS) return;
     if (modifiedElementId && modifiedElementId !== id) {
       setElementEditPatchS(true);
@@ -470,7 +474,8 @@ export default function Edit() {
     }
   };
 
-  const setElementEditCreateLogic = (id) => { // A placer (creation)
+  const setElementEditCreateLogic = (id) => {
+    // A placer (creation)
     if (elementEditPatchS) return;
     if (!modifiedElementId) {
       setModifiedElementId(id);
@@ -479,10 +484,10 @@ export default function Edit() {
   };
 
   const setElementEditAllFalse = () => {
-      setModifiedElementId(null);
-      setElementEditCreate(false);
-      setElementEditDelete(false);
-      setElementEditPatch(false);
+    setModifiedElementId(null);
+    setElementEditCreate(false);
+    setElementEditDelete(false);
+    setElementEditPatch(false);
   };
 
   // fonction qui definit quelle méthode de sauvegarede a utilisé
@@ -523,7 +528,6 @@ export default function Edit() {
     // requette pour create la form
     // console log pour avec methode et contenu
     // Envoie en POST de la form créé
-
   };
 
   const handleSaveRequestDELETE = () => {
