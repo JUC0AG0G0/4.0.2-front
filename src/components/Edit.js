@@ -434,12 +434,14 @@ export default function Edit() {
   const [elementEditCreate, setElementEditCreate] = useState(false);
   const [modifiedElementId, setModifiedElementId] = useState(null);
 
-  const setElementEditPatchSLogic = () => {
-    setElementEditPatchS(true);
-    setElementEditAllFalse();
+  const setElementEditPatchSLogic = () => { // A placer (changement d'ordre)
+    if(!elementEditPatchS) {
+      setElementEditPatchS(true);
+      setElementEditAllFalse();
+    }
   };
 
-  const setElementEditPatchLogic = (id) => {
+  const setElementEditPatchLogic = (id) => { // A placer (edition)
     if (elementEditPatchS) return;
     if (modifiedElementId && modifiedElementId !== id) {
       setElementEditPatchS(true);
@@ -450,7 +452,7 @@ export default function Edit() {
     }
   };
 
-  const setElementEditDeleteLogic = (id) => {
+  const setElementEditDeleteLogic = (id) => { // A placer (supression)
     if (elementEditPatchS) return;
     if (modifiedElementId && modifiedElementId !== id) {
       setElementEditPatchS(true);
@@ -461,7 +463,7 @@ export default function Edit() {
     }
   };
 
-  const setElementEditCreateLogic = (id) => {
+  const setElementEditCreateLogic = (id) => { // A placer (creation)
     if (elementEditPatchS) return;
     if (!modifiedElementId) {
       setModifiedElementId(id);
