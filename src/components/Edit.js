@@ -138,6 +138,8 @@ export default function Edit() {
   };
 
   const handlePreview = () => {
+
+    handleGenerateImage();
     let url = window.location.origin + "/showroom";
 
     let options =
@@ -213,7 +215,7 @@ export default function Edit() {
     canvas.height = 2048;
     const ctx = canvas.getContext("2d");
 
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = color;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     elements.forEach((el) => {
