@@ -152,6 +152,16 @@ export default function Edit() {
 
   const handleDownload = () => {
     console.log("Downloading work...");
+
+    const imageData = localStorage.getItem("editedtexture");
+
+    const link = document.createElement("a");
+    link.href = imageData;
+    link.download = "texture.png";
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const toggleAutoSave = () => {
@@ -229,7 +239,6 @@ export default function Edit() {
 
     localStorage.setItem("editedtexture", imageData);
     window.dispatchEvent(new Event("storage"));
-
   };
 
   return (

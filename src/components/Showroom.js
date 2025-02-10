@@ -25,10 +25,6 @@ const lireCookie = (nom) => {
   );
 };
 
-function getLocalStorageTexture() {
-  return localStorage.getItem("editedtexture");
-}
-
 function getCarAndTexture() {
   const getCookie = (name) => {
     const cookies = document.cookie.split("; ");
@@ -231,7 +227,6 @@ function Showroom({ minZoom, maxZoom }) {
   }, [carSelected, navigate]);
 
   useEffect(() => {
-    // Vérifie si on est en mode édition
     setIsEditMode(lireCookie("onEditPage") === "true");
   }, []);
 
