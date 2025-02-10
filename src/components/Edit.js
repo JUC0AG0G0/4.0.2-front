@@ -29,7 +29,8 @@ import CreateIcon from "@mui/icons-material/Create";
 import Button from "@mui/material/Button";
 import GridOnIcon from "@mui/icons-material/GridOn";
 import GridOffIcon from "@mui/icons-material/GridOff";
-import { GridOff } from "@mui/icons-material";
+import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
+import { height } from "@mui/system";
 
 const darkTheme = createTheme({
   palette: {
@@ -906,7 +907,58 @@ export default function Edit() {
 //#endregion
 //#region Zone déssin
 */}
-        <div className="absolute top-16 bottom-0 left-64 right-0 overflow-hidden bg-emerald-900"></div>
+        <div className="absolute top-16 bottom-0 left-64 right-0 overflow-hidden bg-emerald-900 flex justify-center">
+          <TransformWrapper
+            doubleClick={{ excluded: [], step: 0.7 }}
+            panning={{ activationKeys: [], excluded: [] }}
+            pinch={{ excluded: [], step: 5 }}
+            wheel={{
+              activationKeys: [],
+              excluded: [],
+              smoothStep: 0.001,
+              step: 0.2,
+            }}
+            limitToBounds={false}
+            minScale={0.2}
+            maxScale={5}
+            initialScale={0.5}
+            centerOnInit={true}
+            onInit={() => console.log("Initialized")}
+            onPanning={() => console.log("Panning")}
+            onPanningStart={() => console.log("Panning Start")}
+            onPanningStop={() => console.log("Panning Stop")}
+            onPinching={() => console.log("Pinching")}
+            onPinchingStart={() => console.log("Pinching Start")}
+            onPinchingStop={() => console.log("Pinching Stop")}
+            onTransformed={() => console.log("Transformed")}
+            onWheel={() => console.log("Wheel")}
+            onWheelStart={() => console.log("Wheel Start")}
+            onWheelStop={() => console.log("Wheel Stop")}
+            onZoom={() => console.log("Zoom")}
+            onZoomStart={() => console.log("Zoom Start")}
+            onZoomStop={() => console.log("Zoom Stop")}
+          >
+            <TransformComponent>
+              <div
+                style={{
+                  width: "2048px",
+                  height: "2048px",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  backgroundColor: "red",
+                  transform: "translate(0, -50%)",
+                }}
+              >
+                <img
+                  src="https://helpx.adobe.com/content/dam/help/en/photoshop/using/convert-color-image-black-white/jcr_content/main-pars/before_and_after/image-before/Landscape-Color.jpg"
+                  alt="Zoomable"
+                  className="w-full h-full object-contain select-none"
+                />
+              </div>
+            </TransformComponent>
+          </TransformWrapper>
+        </div>
 
         <Snackbar
           open={snackbar.open}
