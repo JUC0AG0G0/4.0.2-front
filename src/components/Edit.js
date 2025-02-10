@@ -30,8 +30,6 @@ import Button from "@mui/material/Button";
 import GridOnIcon from "@mui/icons-material/GridOn";
 import GridOffIcon from "@mui/icons-material/GridOff";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
-import { height } from "@mui/system";
-import { CoPresent } from "@mui/icons-material";
 
 const darkTheme = createTheme({
   palette: {
@@ -989,7 +987,7 @@ export default function Edit() {
                   />
 
                   // Rendu texture en direct
-                  
+
                 )}
               </div>
             </TransformComponent>
