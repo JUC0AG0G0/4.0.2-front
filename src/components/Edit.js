@@ -568,7 +568,7 @@ export default function Edit() {
 
             {/* Bouton calque */}
             <Tooltip
-              title={gridBaseTexture ? "Enlever calque" : "Afficher calque"}
+              title={gridBaseTexture ? "Masquer calque" : "Afficher calque"}
               arrow
             >
               <button
@@ -977,7 +977,7 @@ export default function Edit() {
                   display: "flex",
                   justifyContent: "center",
                   alignItems: "center",
-                  backgroundColor: "red",
+                  backgroundColor: color,
                   transform: "translate(0, -50%)",
                 }}
               >
