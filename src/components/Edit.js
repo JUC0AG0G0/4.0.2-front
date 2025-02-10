@@ -59,7 +59,8 @@ export default function Edit() {
   const open = Boolean(anchorEl);
 
   const saveAndPrintOrder = (updatedElements) => {
-    console.log("Nouvel ordre des éléments :", updatedElements);
+    // console.log("Nouvel ordre des éléments :", updatedElements);
+    setElementEditPatchSLogic();
   };
 
   const [isSaved, setIsSaved] = useState(true);
@@ -220,6 +221,7 @@ export default function Edit() {
         el.id === selectedElement.id ? { ...el, [key]: value } : el
       )
     );
+    setElementEditPatchLogic(selectedElement.id);
   };
 
   // Changement point triangle séléctionné
@@ -227,6 +229,7 @@ export default function Edit() {
     const updatedPoints = [...selectedElement.points];
     updatedPoints[index][key] = value;
     updateElement("points", updatedPoints);
+    setElementEditPatchLogic(selectedElement.id);
   };
 
   // Changement couleur de la form séléctionné
@@ -238,6 +241,7 @@ export default function Edit() {
           el.id === updatedElement.id ? updatedElement : el
         )
       );
+      setElementEditPatchLogic(updatedElement.id);
       return updatedElement;
     });
   };
@@ -279,6 +283,7 @@ export default function Edit() {
     }
 
     setElements([...elements, newElement]);
+    setElementEditCreateLogic(newId);
   };
 
   // Suppression de formes dans la liste
@@ -288,6 +293,7 @@ export default function Edit() {
       prevElements.filter((el) => el.id !== shapeId)
     );
     setSelectedElement(null);
+    setElementEditDeleteLogic(shapeId);
   };
 
   // Création de la popup pour afficher la visualisation de la voiture
