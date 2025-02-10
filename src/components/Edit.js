@@ -142,7 +142,11 @@ export default function Edit() {
     const areEqual =
       JSON.stringify(elements) === JSON.stringify(originalTexture);
     setIsSaved(areEqual);
-  }, [elements, originalTexture]);
+
+    if (autoSave && !areEqual) {
+      handleSave();
+    }
+  }, [elements, originalTexture, autoSave]);
 
   const handleSave = () => {
     console.log("Saving changes...");
