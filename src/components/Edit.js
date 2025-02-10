@@ -389,6 +389,12 @@ export default function Edit() {
     setImageData(imageData);
   };
 
+  {
+    /*       
+//#region Sauvegarde 
+*/
+  }
+
   // A chaque  changement
   useEffect(() => {
     const areEqual =
@@ -403,35 +409,65 @@ export default function Edit() {
   }, [elements, originalTexture, autoSave]);
 
   // Logique de sauvegarde
-  const handleSave = () => {
+  const handleSave = async () => {
     console.log("Saving changes...");
 
-    // Logique d'enregistrement
+    // Appel methode de choix du type de requette
+    const isSavedSuccessfully = await desicionTypeRequestToSave();
 
-    // Si autosave
-    // envoie requette par rapport a la modification (creation, modification, suppression)
+    if (isSavedSuccessfully) {
+      setOriginalTexture(elements);
+      handleGenerateImage();
+      setIsSaved(true);
+      showSnackbar("Changements bien enregistrés", "info");
+    } else {
+      showSnackbar("Erreur lors de l'enregistrement", "error");
+    }
+  };
 
-    // Si autosave désactivé OU changement d'ordre
-    // Sauvegarde en envoyant une seule requette
+  // Plusieur variable pour savoir type de modification
+  const [elementEditPatchS, setElementEditPatchS] = useState(false);
+  const [elementEditPatch, setElementEditPatch] = useState(false);
+  const [elementEditDelete, setElementEditDelete] = useState(false);
+  const [elementEditCreate, setElementEditCreate] = useState(false);
 
-    // Enregistremet en base
-    // si enregistrement OK
-    setOriginalTexture(elements);
-    handleGenerateImage();
-
-    setIsSaved(true);
+  // fonction qui definit quelle méthode de sauvegarede a utilisé
+  const desicionTypeRequestToSave = async () => {
+    try {
+      if (elementEditPatchS) {
+        return await handleSaveRequestPATCHS();
+      } else if (elementEditPatch) {
+        return await handleSaveRequestPATCH();
+      } else if (elementEditCreate) {
+        return await handleSaveRequestCREATE();
+      } else if (elementEditDelete) {
+        return await handleSaveRequestDELETE();
+      } else {
+        console.warn("Aucune modification détectée.");
+        return false;
+      }
+    } catch (error) {
+      console.error("Erreur lors de la sauvegarde :", error);
+      return false;
+    }
   };
 
   // Créé les différentes fonction pour enregistré les modification dans la base de donnée
-  //
-  //
-  //
-  //
-  //
-  //
-  //
-  //
-  //
+  const handleSaveRequestPATCHS = () => {
+    // requette pour patchs la texture
+  };
+
+  const handleSaveRequestPATCH = () => {
+    // requette pour patch la form
+  };
+
+  const handleSaveRequestCREATE = () => {
+    // requette pour create la form
+  };
+
+  const handleSaveRequestDELETE = () => {
+    // requette pour delete la form
+  };
 
   return (
     <ThemeProvider theme={darkTheme}>
