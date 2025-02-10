@@ -973,7 +973,7 @@ export default function Edit() {
 //#endregion
 //#region Zone déssin
 */}
-        <div className="absolute top-16 bottom-0 left-64 right-0 overflow-hidden bg-emerald-900 flex justify-center">
+        <div className="absolute top-16 bottom-0 left-64 right-0 overflow-hidden bg-emerald-950 flex justify-center">
           <TransformWrapper
             doubleClick={{ excluded: [], step: 0.7 }}
             panning={{ activationKeys: [], excluded: [] }}
