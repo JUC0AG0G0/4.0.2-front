@@ -139,10 +139,10 @@ export default function Edit() {
   const [autoSave, setIsAutoSave] = useState(false);
 
   useEffect(() => {
-    const areEqual = JSON.stringify(elements) === JSON.stringify(originalTexture);
+    const areEqual =
+      JSON.stringify(elements) === JSON.stringify(originalTexture);
     setIsSaved(areEqual);
   }, [elements, originalTexture]);
-  
 
   const handleSave = () => {
     console.log("Saving changes...");
