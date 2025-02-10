@@ -301,7 +301,7 @@ export default function Edit() {
     ctx.fillStyle = color;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    elements.forEach((el) => {
+    originalTexture.forEach((el) => {
       ctx.fillStyle = el.color;
 
       if (el.type === "rectangle") {
@@ -357,7 +357,6 @@ export default function Edit() {
     const imageData = canvas.toDataURL("image/png");
 
     setImageData(imageData);
-    window.dispatchEvent(new Event("storage"));
   };
 
   const [imageData, setImageData] = useState(null);
