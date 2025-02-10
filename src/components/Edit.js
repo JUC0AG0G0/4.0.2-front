@@ -443,6 +443,7 @@ export default function Edit() {
 
   const setElementEditPatchLogic = (id) => { // A placer (edition)
     if (elementEditPatchS) return;
+    if (elementEditCreate && modifiedElementId && modifiedElementId !== id) return;
     if (modifiedElementId && modifiedElementId !== id) {
       setElementEditPatchS(true);
       setElementEditAllFalse();
@@ -502,18 +503,27 @@ export default function Edit() {
   // Créé les différentes fonction pour enregistré les modification dans la base de donnée
   const handleSaveRequestPATCHS = () => {
     // requette pour patchs la texture
+    // console log pour avec methode et contenu
+    // Envoie en POST tout le "elements"
   };
 
   const handleSaveRequestPATCH = () => {
     // requette pour patch la form
+    // console log pour avec methode et contenu
+    // Envoie en PUT de la form modifié
   };
 
   const handleSaveRequestCREATE = () => {
     // requette pour create la form
+    // console log pour avec methode et contenu
+    // Envoie en POST de la form créé
+
   };
 
   const handleSaveRequestDELETE = () => {
     // requette pour delete la form
+    // console log pour avec methode et contenu
+    // Envoie en DELETE l'id de la form supprimé
   };
 
   return (
