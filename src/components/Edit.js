@@ -8,6 +8,8 @@ import {
   Popover,
   Tooltip,
   Switch,
+  Snackbar,
+  Alert,
 } from "@mui/material";
 import { ChromePicker } from "react-color";
 import CloseIcon from "@mui/icons-material/Close";
@@ -151,7 +153,6 @@ export default function Edit() {
   const handleSave = () => {
     console.log("Saving changes...");
 
-    
     // Logique d'enregistrement
 
     // Si autosave
@@ -159,7 +160,6 @@ export default function Edit() {
 
     // Si autosave désactivé OU changement d'ordre
     // Sauvegarde en envoyant une seule requette
-
 
     // Enregistremet en base
     // si enregistrement OK
@@ -313,6 +313,20 @@ export default function Edit() {
     window.dispatchEvent(new Event("storage"));
   };
 
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "info",
+  });
+
+  const showSnackbar = (message, severity) => {
+    setSnackbar({ open: true, message, severity });
+  };
+
+  const closeSnackbar = () => {
+    setSnackbar({ ...snackbar, open: false });
+  };
+
   return (
     <div className="flex h-screen bg-gray-900 text-white">
       {/*       
@@ -400,7 +414,12 @@ export default function Edit() {
           <Tooltip title="Tracer une ligne de cercle" arrow>
             <button
               className="p-2 rounded hover:bg-gray-700"
-              onClick={() => handleAddShape("line")}
+              onClick={() =>
+                showSnackbar(
+                  "Fonctionnalité tracage de ligne pas encore implémenter",
+                  "info"
+                )
+              }
             >
               <CreateIcon />
             </button>
@@ -489,7 +508,12 @@ export default function Edit() {
           <Tooltip title="Page d'aide" arrow>
             <button
               className="p-2 rounded hover:bg-gray-700"
-              onClick={() => (window.location.href = "/help")}
+              onClick={() =>
+                showSnackbar(
+                  "La documentation n'est pas encore en ligne en le sera a l'adresse /help",
+                  "info"
+                )
+              }
             >
               <HelpIcon />
             </button>
@@ -853,6 +877,21 @@ export default function Edit() {
 //#region Zone déssin
 */}
       <div className="absolute top-16 bottom-0 left-64 right-0 overflow-hidden bg-emerald-900"></div>
+
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={3000}
+        onClose={closeSnackbar}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+      >
+        <Alert
+          onClose={closeSnackbar}
+          severity={snackbar.severity}
+          sx={{ width: "100%" }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </div>
   );
 }
