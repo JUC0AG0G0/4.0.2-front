@@ -984,9 +984,12 @@ export default function Edit() {
                 {gridBaseTexture && carfull_name && (
                   <img
                     src={`/model/Texture/${carfull_name}.png`}
-                    alt="Zoomable"
+                    alt="calque"
                     className="w-full h-full object-contain select-none"
                   />
+
+                  // Rendu texture en direct
+                  
                 )}
               </div>
             </TransformComponent>
