@@ -46,13 +46,127 @@ const generateExponentialValues = () => {
 };
 
 export default function Edit() {
+  // const react
   const navigate = useNavigate();
+
+  // const element
   const [elements, setElements] = useState([]);
+  const [originalTexture, setOriginalTexture] = useState(null);
   const [selectedElement, setSelectedElement] = useState(null);
+
   const [anchorEl, setAnchorEl] = useState(null);
 
-  const [originalTexture, setOriginalTexture] = useState(null);
+  const open = Boolean(anchorEl);
 
+  const saveAndPrintOrder = (updatedElements) => {
+    console.log("Nouvel ordre des éléments :", updatedElements);
+  };
+
+  const [isSaved, setIsSaved] = useState(true);
+  const [autoSave, setIsAutoSave] = useState(false);
+
+  const handleColorClick = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClosePopover = () => {
+    setAnchorEl(null);
+  };
+
+  const toggleAutoSave = () => {
+    setIsAutoSave(!autoSave);
+  };
+
+  const [lineSize, setLineSize] = useState(20);
+  const [isDropdownVisible, setDropdownVisible] = useState(false);
+  const exponentialValues = generateExponentialValues();
+
+  const handleValueSelect = (value) => {
+    setLineSize(value);
+    setDropdownVisible(false);
+  };
+
+  const [color, setColor] = useState("#ffffff");
+  const [isColorPickerVisible, setColorPickerVisible] = useState(false);
+
+  const handleColorChangeNavBar = (newColor) => {
+    setColor(newColor.hex);
+  };
+
+  const handleInputChange = (e) => {
+    const value = e.target.value;
+    if (value === "" || /^\d+$/.test(value)) {
+      setLineSize(value);
+    }
+  };
+
+  const handleBlur = () => {
+    const numericValue = Number(lineSize);
+    if (isNaN(numericValue) || numericValue < 20 || numericValue > 1500) {
+      setLineSize(20);
+    }
+    setTimeout(() => setDropdownVisible(false), 200);
+  };
+
+  const [imageData, setImageData] = useState(null);
+
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "info",
+  });
+
+  const showSnackbar = (message, severity) => {
+    setSnackbar({ open: true, message, severity });
+  };
+
+  const closeSnackbar = () => {
+    setSnackbar({ ...snackbar, open: false });
+  };
+
+  const [gridBaseTexture, setGridBaseTexture] = useState(true);
+
+  const HandleGridBaseTexture = () => {
+    setGridBaseTexture(!gridBaseTexture);
+  };
+
+  const [carfull_name, setCarfull_name] = useState();
+
+  // recuperation du nom complet de la voiture modifié
+  useEffect(() => {
+    const getCookie = (name) => {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(";").shift();
+      return null;
+    };
+
+    const carTextureCookie = getCookie("carTextureSelected");
+
+    if (carTextureCookie) {
+      const decodedCookie = decodeURIComponent(carTextureCookie);
+      const carInfo = decodedCookie.split(",");
+
+      if (carInfo.length > 2) {
+        setCarfull_name(carInfo[2]);
+      } else {
+        console.error("Le format du cookie n'est pas correct");
+      }
+    } else {
+      console.error("Cookie 'carTextureSelected' introuvable");
+    }
+  }, []);
+
+  // generation cookie qui dit que l'on est en mode edition
+  useEffect(() => {
+    document.cookie = "onEditPage=true; path=/; max-age=86400";
+
+    return () => {
+      document.cookie = "onEditPage=; path=/; max-age=0";
+    };
+  }, []);
+
+  // Requette Get texture
   useEffect(() => {
     const getIdTextureFromCookie = () => {
       const cookieValue = document.cookie
@@ -99,14 +213,6 @@ export default function Edit() {
     fetchTexture();
   }, []);
 
-  useEffect(() => {
-    document.cookie = "onEditPage=true; path=/; max-age=86400";
-
-    return () => {
-      document.cookie = "onEditPage=; path=/; max-age=0";
-    };
-  }, []);
-
   const updateElement = (key, value) => {
     setSelectedElement({ ...selectedElement, [key]: value });
     setElements((prev) =>
@@ -116,20 +222,14 @@ export default function Edit() {
     );
   };
 
+  // Changement point triangle séléctionné
   const updateTrianglePoint = (index, key, value) => {
     const updatedPoints = [...selectedElement.points];
     updatedPoints[index][key] = value;
     updateElement("points", updatedPoints);
   };
 
-  const handleColorClick = (event) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleClosePopover = () => {
-    setAnchorEl(null);
-  };
-
+  // Changement couleur de la form séléctionné
   const handleColorChange = (color) => {
     setSelectedElement((prev) => {
       const updatedElement = { ...prev, color: color.hex };
@@ -142,46 +242,14 @@ export default function Edit() {
     });
   };
 
-  const open = Boolean(anchorEl);
-
-  const saveAndPrintOrder = (updatedElements) => {
-    console.log("Nouvel ordre des éléments :", updatedElements);
-  };
-
-  const [isSaved, setIsSaved] = useState(true);
-  const [autoSave, setIsAutoSave] = useState(false);
-
-  useEffect(() => {
-    const areEqual =
-      JSON.stringify(elements) === JSON.stringify(originalTexture);
-    setIsSaved(areEqual);
-
-    if (autoSave && !areEqual) {
-      handleSave();
+  const handleBlurNavBar = () => {
+    if (!/^#([0-9A-F]{3}){1,2}$/i.test(color)) {
+      setColor("#ffffff");
     }
-
-    handleGenerateImageDirectRender();
-  }, [elements, originalTexture, autoSave]);
-
-  const handleSave = () => {
-    console.log("Saving changes...");
-
-    // Logique d'enregistrement
-
-    // Si autosave
-    // envoie requette par rapport a la modification (creation, modification, suppression)
-
-    // Si autosave désactivé OU changement d'ordre
-    // Sauvegarde en envoyant une seule requette
-
-    // Enregistremet en base
-    // si enregistrement OK
-    setOriginalTexture(elements);
-    handleGenerateImage();
-
-    setIsSaved(true);
+    setTimeout(() => setColorPickerVisible(false), 200);
   };
 
+  // Ajout de formes dans la liste
   const handleAddShape = (shapeType) => {
     setIsSaved(false);
     const newId = elements.length + 1;
@@ -213,6 +281,7 @@ export default function Edit() {
     setElements([...elements, newElement]);
   };
 
+  // Suppression de formes dans la liste
   const handleRemoveShape = (shapeId) => {
     setIsSaved(false);
     setElements((prevElements) =>
@@ -221,6 +290,7 @@ export default function Edit() {
     setSelectedElement(null);
   };
 
+  // Création de la popup pour afficher la visualisation de la voiture
   const handlePreview = () => {
     handleGenerateImage();
     let url = window.location.origin + "/showroom";
@@ -235,6 +305,7 @@ export default function Edit() {
     }
   };
 
+  // Téléchagement texture
   const handleDownload = () => {
     console.log("Downloading work...");
 
@@ -249,49 +320,7 @@ export default function Edit() {
     document.body.removeChild(link);
   };
 
-  const toggleAutoSave = () => {
-    console.log("autos save");
-    setIsAutoSave(!autoSave);
-  };
-
-  const [lineSize, setLineSize] = useState(20);
-  const [isDropdownVisible, setDropdownVisible] = useState(false);
-  const exponentialValues = generateExponentialValues();
-
-  const handleInputChange = (e) => {
-    const value = e.target.value;
-    if (value === "" || /^\d+$/.test(value)) {
-      setLineSize(value);
-    }
-  };
-
-  const handleBlur = () => {
-    const numericValue = Number(lineSize);
-    if (isNaN(numericValue) || numericValue < 20 || numericValue > 1500) {
-      setLineSize(20);
-    }
-    setTimeout(() => setDropdownVisible(false), 200);
-  };
-
-  const handleValueSelect = (value) => {
-    setLineSize(value);
-    setDropdownVisible(false);
-  };
-
-  const [color, setColor] = useState("#ffffff");
-  const [isColorPickerVisible, setColorPickerVisible] = useState(false);
-
-  const handleColorChangeNavBar = (newColor) => {
-    setColor(newColor.hex);
-  };
-
-  const handleBlurNavBar = () => {
-    if (!/^#([0-9A-F]{3}){1,2}$/i.test(color)) {
-      setColor("#ffffff");
-    }
-    setTimeout(() => setColorPickerVisible(false), 200);
-  };
-
+  // Generation image + stockage localstorage
   const handleGenerateImage = () => {
     const canvas = document.createElement("canvas");
     canvas.width = 2048;
@@ -326,6 +355,7 @@ export default function Edit() {
     window.dispatchEvent(new Event("storage"));
   };
 
+  // Génération image + sauvegarde variable
   const handleGenerateImageDirectRender = () => {
     const canvas = document.createElement("canvas");
     canvas.width = 2048;
@@ -359,54 +389,49 @@ export default function Edit() {
     setImageData(imageData);
   };
 
-  const [imageData, setImageData] = useState(null);
-
-  const [snackbar, setSnackbar] = useState({
-    open: false,
-    message: "",
-    severity: "info",
-  });
-
-  const showSnackbar = (message, severity) => {
-    setSnackbar({ open: true, message, severity });
-  };
-
-  const closeSnackbar = () => {
-    setSnackbar({ ...snackbar, open: false });
-  };
-
-  const [gridBaseTexture, setGridBaseTexture] = useState(true);
-
-  const HandleGridBaseTexture = () => {
-    setGridBaseTexture(!gridBaseTexture);
-  };
-
-  const [carfull_name, setCarfull_name] = useState();
-
+  // A chaque  changement
   useEffect(() => {
-    const getCookie = (name) => {
-      const value = `; ${document.cookie}`;
-      const parts = value.split(`; ${name}=`);
-      if (parts.length === 2) return parts.pop().split(";").shift();
-      return null;
-    };
+    const areEqual =
+      JSON.stringify(elements) === JSON.stringify(originalTexture);
+    setIsSaved(areEqual);
 
-    const carTextureCookie = getCookie("carTextureSelected");
-
-    if (carTextureCookie) {
-      const decodedCookie = decodeURIComponent(carTextureCookie);
-      const carInfo = decodedCookie.split(",");
-
-      if (carInfo.length > 2) {
-        console.log("Nom complet de la voiture extrait du cookie:", carInfo[2]);
-        setCarfull_name(carInfo[2]);
-      } else {
-        console.error("Le format du cookie n'est pas correct");
-      }
-    } else {
-      console.error("Cookie 'carTextureSelected' introuvable");
+    if (autoSave && !areEqual) {
+      handleSave();
     }
-  }, []);
+
+    handleGenerateImageDirectRender();
+  }, [elements, originalTexture, autoSave]);
+
+  // Logique de sauvegarde
+  const handleSave = () => {
+    console.log("Saving changes...");
+
+    // Logique d'enregistrement
+
+    // Si autosave
+    // envoie requette par rapport a la modification (creation, modification, suppression)
+
+    // Si autosave désactivé OU changement d'ordre
+    // Sauvegarde en envoyant une seule requette
+
+    // Enregistremet en base
+    // si enregistrement OK
+    setOriginalTexture(elements);
+    handleGenerateImage();
+
+    setIsSaved(true);
+  };
+
+  // Créé les différentes fonction pour enregistré les modification dans la base de donnée
+  //
+  //
+  //
+  //
+  //
+  //
+  //
+  //
+  //
 
   return (
     <ThemeProvider theme={darkTheme}>
