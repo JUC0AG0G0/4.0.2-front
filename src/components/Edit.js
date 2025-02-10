@@ -228,8 +228,8 @@ export default function Edit() {
     const imageData = canvas.toDataURL("image/png");
 
     localStorage.setItem("editedtexture", imageData);
+    window.dispatchEvent(new Event("storage"));
 
-    alert("Image générée et enregistrée dans le Local Storage !");
   };
 
   return (

@@ -62,20 +62,41 @@ function Model({ carSelected, isEditMode }) {
   const defaultTexture = useLoader(TextureLoader, defaultTexturePath);
   const [customTexture, setCustomTexture] = useState(null);
 
+  const loadCustomTexture = () => {
+    const localTexture = localStorage.getItem("editedtexture");
+    if (localTexture) {
+      const image = new Image();
+      image.src = localTexture;
+      image.crossOrigin = "Anonymous";
+
+      image.onload = () => {
+        const texture = new THREE.Texture(image);
+        texture.needsUpdate = true;
+        setCustomTexture(texture);
+      };
+    }
+  };
+
   useEffect(() => {
     if (isEditMode) {
-      const localTexture = localStorage.getItem("editedtexture");
-      if (localTexture) {
-        const image = new Image();
-        image.src = localTexture;
-
-        image.onload = () => {
-          const texture = new THREE.Texture(image);
-          texture.needsUpdate = true;
-          setCustomTexture(texture);
-        };
-      }
+      loadCustomTexture();
     }
+  }, [isEditMode]);
+
+  useEffect(() => {
+    if (!isEditMode) return;
+
+    const handleStorageChange = (e) => {
+      if (e.key === "editedtexture") {
+        loadCustomTexture();
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+    };
   }, [isEditMode]);
 
   useEffect(() => {
@@ -91,7 +112,6 @@ function Model({ carSelected, isEditMode }) {
 
   return <primitive object={obj} />;
 }
-
 
 function CameraControls({
   minDistance = 300,
@@ -226,8 +246,9 @@ function Showroom({ minZoom, maxZoom }) {
         <MovingShapes />
         <CameraControls minDistance={minZoom} maxDistance={maxZoom} />
         <Ground />
-        {carSelected && <Model carSelected={carSelected} isEditMode={isEditMode} />}
-
+        {carSelected && (
+          <Model carSelected={carSelected} isEditMode={isEditMode} />
+        )}
       </Canvas>
     </div>
   );
