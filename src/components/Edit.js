@@ -159,6 +159,8 @@ export default function Edit() {
     if (autoSave && !areEqual) {
       handleSave();
     }
+
+    handleGenerateImageDirectRender();
   }, [elements, originalTexture, autoSave]);
 
   const handleSave = () => {
@@ -323,6 +325,42 @@ export default function Edit() {
     localStorage.setItem("editedtexture", imageData);
     window.dispatchEvent(new Event("storage"));
   };
+
+  const handleGenerateImageDirectRender = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 2048;
+    canvas.height = 2048;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    elements.forEach((el) => {
+      ctx.fillStyle = el.color;
+
+      if (el.type === "rectangle") {
+        ctx.fillRect(el.x, el.y, el.width, el.height);
+      } else if (el.type === "circle") {
+        ctx.beginPath();
+        ctx.arc(el.x, el.y, el.radius, 0, 2 * Math.PI);
+        ctx.fill();
+      } else if (el.type === "triangle") {
+        ctx.beginPath();
+        ctx.moveTo(el.points[0].x, el.points[0].y);
+        ctx.lineTo(el.points[1].x, el.points[1].y);
+        ctx.lineTo(el.points[2].x, el.points[2].y);
+        ctx.closePath();
+        ctx.fill();
+      }
+    });
+
+    const imageData = canvas.toDataURL("image/png");
+
+    setImageData(imageData);
+    window.dispatchEvent(new Event("storage"));
+  };
+
+  const [imageData, setImageData] = useState(null);
 
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -983,11 +1021,16 @@ export default function Edit() {
                   <img
                     src={`/model/Texture/${carfull_name}.png`}
                     alt="calque"
-                    className="w-full h-full object-contain select-none"
+                    className="absolute z-10 w-full h-full object-contain select-none"
                   />
+                )}
 
-                  // Rendu texture en direct
-
+                {imageData && (
+                  <img
+                    src={`${imageData}`}
+                    alt="Rendu direct"
+                    className="absolute z-0 w-full h-full object-contain select-none"
+                  />
                 )}
               </div>
             </TransformComponent>
