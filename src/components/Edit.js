@@ -150,7 +150,14 @@ export default function Edit() {
 
   const handleSave = () => {
     console.log("Saving changes...");
+
     // Logique d'enregistrement
+
+    // Si autosave
+    // envoie requette par rapport a la modification (creation, modification, suppression)
+
+    // Si autosave désactivé OU changement d'ordre
+    // Sauvegarde en envoyant une seule requette
 
     // Enregistremet en base
     // si enregistrement OK
