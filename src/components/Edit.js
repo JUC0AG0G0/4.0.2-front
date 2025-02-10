@@ -38,6 +38,54 @@ export default function Edit() {
   const [selectedElement, setSelectedElement] = useState(null);
   const [anchorEl, setAnchorEl] = useState(null);
 
+  const [originalTexture, setOriginalTexture] = useState(null);
+
+  useEffect(() => {
+    const getIdTextureFromCookie = () => {
+      const cookieValue = document.cookie
+        .split("; ")
+        .find((row) => row.startsWith("carTextureSelected="))
+        ?.split("=")[1];
+
+      if (!cookieValue) return null;
+
+      const parts = decodeURIComponent(cookieValue).split(",");
+      return parts.length >= 4 ? parts[3] : null;
+    };
+
+    const fetchTexture = async () => {
+      const id_texture = getIdTextureFromCookie();
+      if (!id_texture) {
+        console.error("ID de texture introuvable dans le cookie");
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `${process.env.REACT_APP_API_URL}/textures/${id_texture}`
+        );
+        if (!response.ok)
+          throw new Error("Erreur lors de la récupération de la texture");
+
+        const data = await response.json();
+
+        setOriginalTexture(data.texture || []);
+        setElements(Array.isArray(data.texture) ? data.texture : []);
+        localStorage.setItem(
+          "originalTexture",
+          JSON.stringify(data.texture || [])
+        );
+      } catch (error) {
+        console.error("Impossible de récupérer la texture :", error);
+        setOriginalTexture([]);
+        setElements([]);
+        localStorage.removeItem("originalTexture");
+      }
+    };
+
+    fetchTexture();
+  }, []);
+
   useEffect(() => {
     document.cookie = "onEditPage=true; path=/; max-age=86400";
 
@@ -90,10 +138,20 @@ export default function Edit() {
   const [isSaved, setIsSaved] = useState(true);
   const [autoSave, setIsAutoSave] = useState(false);
 
+  useEffect(() => {
+    const areEqual = JSON.stringify(elements) === JSON.stringify(originalTexture);
+    setIsSaved(areEqual);
+  }, [elements, originalTexture]);
+  
+
   const handleSave = () => {
     console.log("Saving changes...");
-    handleGenerateImage();
     // Logique d'enregistrement
+
+    // Enregistremet en base
+    // si enregistrement OK
+    setOriginalTexture(elements);
+    handleGenerateImage();
 
     setIsSaved(true);
   };
@@ -138,7 +196,6 @@ export default function Edit() {
   };
 
   const handlePreview = () => {
-
     handleGenerateImage();
     let url = window.location.origin + "/showroom";
 
