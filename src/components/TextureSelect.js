@@ -12,6 +12,7 @@ import {
   createTheme,
   Snackbar,
   Alert,
+  useMediaQuery,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
@@ -61,6 +62,7 @@ const TextureSelect = () => {
   const [newTextureName, setNewTextureName] = useState("");
   const navigate = useNavigate();
   const { id_car } = useParams();
+  const isMobile = useMediaQuery("(max-width:600px)");
 
   useEffect(() => {
     const initializeCarCookie = async () => {
@@ -512,19 +514,21 @@ const TextureSelect = () => {
                             <VisibilityIcon />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip
-                          title="Modifier la texture"
-                          arrow
-                          placement="top"
-                        >
-                          <IconButton
-                            aria-label="edit"
-                            onClick={() => handleEdit(texture.id)}
-                            style={{ color: "#90CAF9" }}
+                        {!isMobile && (
+                          <Tooltip
+                            title="Modifier la texture"
+                            arrow
+                            placement="top"
                           >
-                            <EditIcon />
-                          </IconButton>
-                        </Tooltip>
+                            <IconButton
+                              aria-label="edit"
+                              onClick={() => handleEdit(texture.id)}
+                              style={{ color: "#90CAF9" }}
+                            >
+                              <EditIcon />
+                            </IconButton>
+                          </Tooltip>
+                        )}
                         <Tooltip
                           title="Supprimer la texture"
                           arrow
