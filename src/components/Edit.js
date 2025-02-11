@@ -512,28 +512,89 @@ export default function Edit() {
   };
 
   // Créé les différentes fonction pour enregistré les modification dans la base de donnée
-  const handleSaveRequestPATCHS = () => {
-    // requette pour patchs la texture
-    // console log pour avec methode et contenu
-    // Envoie en POST tout le "elements"
+  const handleSaveRequestPATCHS = async () => {
+    console.log(
+      "PATCHS - Mise à jour de la texture avec tous les éléments",
+      elements
+    );
+    try {
+      const response = await fetch(
+        `${process.env.REACT_APP_API_URL}/textures/update`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texture: elements }),
+        }
+      );
+      if (!response.ok)
+        throw new Error("Erreur lors de la mise à jour de la texture");
+      return true;
+    } catch (error) {
+      console.error("Erreur PATCHS:", error);
+      return false;
+    }
   };
 
-  const handleSaveRequestPATCH = () => {
-    // requette pour patch la form
-    // console log pour avec methode et contenu
-    // Envoie en PUT de la form modifié
+  const handleSaveRequestPATCH = async () => {
+    if (!modifiedElementId) return false;
+    const elementToUpdate = elements.find((el) => el.id === modifiedElementId);
+    console.log("PATCH - Mise à jour de l'élément", elementToUpdate);
+    try {
+      const response = await fetch(
+        `${process.env.REACT_APP_API_URL}/elements/${modifiedElementId}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(elementToUpdate),
+        }
+      );
+      if (!response.ok)
+        throw new Error("Erreur lors de la mise à jour de l'élément");
+      return true;
+    } catch (error) {
+      console.error("Erreur PATCH:", error);
+      return false;
+    }
   };
 
-  const handleSaveRequestCREATE = () => {
-    // requette pour create la form
-    // console log pour avec methode et contenu
-    // Envoie en POST de la form créé
+  const handleSaveRequestCREATE = async () => {
+    const newElement = elements.find((el) => el.id === modifiedElementId);
+    console.log("POST - Création d'un nouvel élément", newElement);
+    try {
+      const response = await fetch(
+        `${process.env.REACT_APP_API_URL}/elements`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newElement),
+        }
+      );
+      if (!response.ok)
+        throw new Error("Erreur lors de la création de l'élément");
+      return true;
+    } catch (error) {
+      console.error("Erreur POST:", error);
+      return false;
+    }
   };
 
-  const handleSaveRequestDELETE = () => {
-    // requette pour delete la form
-    // console log pour avec methode et contenu
-    // Envoie en DELETE l'id de la form supprimé
+  const handleSaveRequestDELETE = async () => {
+    if (!modifiedElementId) return false;
+    console.log("DELETE - Suppression de l'élément avec ID", modifiedElementId);
+    try {
+      const response = await fetch(
+        `${process.env.REACT_APP_API_URL}/elements/${modifiedElementId}`,
+        {
+          method: "DELETE",
+        }
+      );
+      if (!response.ok)
+        throw new Error("Erreur lors de la suppression de l'élément");
+      return true;
+    } catch (error) {
+      console.error("Erreur DELETE:", error);
+      return false;
+    }
   };
 
   return (
