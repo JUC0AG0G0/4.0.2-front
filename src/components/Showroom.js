@@ -227,13 +227,18 @@ function Showroom({ minZoom, maxZoom }) {
   }, [carSelected, navigate]);
 
   useEffect(() => {
-    if(lireCookie("onEditPage") === "true") {
+    if (lireCookie("onEditPage") === "true") {
       setIsEditMode(true);
       return;
     } else {
-      // Appel fonction pour get la texture dans le backend
+      getTextureBackend();
     }
   }, []);
+
+  const getTextureBackend = () => {
+    // Get pour la texture
+    // Appell fonction pour afficher la texture sur le model 3D
+  };
 
   return (
     <div className="h-screen w-screen">
