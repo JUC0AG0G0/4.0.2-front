@@ -227,7 +227,12 @@ function Showroom({ minZoom, maxZoom }) {
   }, [carSelected, navigate]);
 
   useEffect(() => {
-    setIsEditMode(lireCookie("onEditPage") === "true");
+    if(lireCookie("onEditPage") === "true") {
+      setIsEditMode(true);
+      return;
+    } else {
+      // Appel fonction pour get la texture dans le backend
+    }
   }, []);
 
   return (
