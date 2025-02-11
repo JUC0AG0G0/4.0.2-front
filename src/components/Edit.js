@@ -540,7 +540,7 @@ export default function Edit() {
 
   const handleSaveRequestPATCH = async () => {
     if (!modifiedElementId) return false;
-    const elementToUpdate = elements.find((el) => el.id === modifiedElementId);
+    const elementToUpdate = elements.find((el) => el.id === String(modifiedElementId));
     console.log("PATCH - Mise à jour de l'élément", elementToUpdate);
     try {
       const response = await fetch(
@@ -563,9 +563,8 @@ export default function Edit() {
   };
 
   const handleSaveRequestCREATE = async () => {
-    // Bug nouvelle element
-    const newElement = elements.find((el) => el.id === modifiedElementId);
-    console.log("POST - Création d'un nouvel élément", newElement);
+    // Bug nouvelle element undefind
+    const newElement = elements.find((el) => el.id === String(modifiedElementId));
     try {
       const response = await fetch(`${process.env.REACT_APP_API_URL}/forms`, {
         method: "POST",
