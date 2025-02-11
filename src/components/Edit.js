@@ -563,6 +563,7 @@ export default function Edit() {
   };
 
   const handleSaveRequestCREATE = async () => {
+    // Bug nouvelle element
     const newElement = elements.find((el) => el.id === modifiedElementId);
     console.log("POST - Création d'un nouvel élément", newElement);
     try {
