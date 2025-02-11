@@ -190,7 +190,7 @@ export default function Edit() {
 
       try {
         const response = await fetch(
-          `${process.env.REACT_APP_API_URL}/textures/${id_texture}`
+          `${process.env.REACT_APP_API_URL}/textures/forms${id_texture}`
         );
         if (!response.ok)
           throw new Error("Erreur lors de la récupération de la texture");
