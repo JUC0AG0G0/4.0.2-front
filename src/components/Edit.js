@@ -507,6 +507,7 @@ export default function Edit() {
       }
     } catch (error) {
       console.error("Erreur lors de la sauvegarde :", error);
+      showSnackbar("Erreur lors de la sauvegarde :", "error");
       return false;
     }
   };
@@ -519,7 +520,7 @@ export default function Edit() {
     );
     try {
       const response = await fetch(
-        `${process.env.REACT_APP_API_URL}/textures/update`,
+        `${process.env.REACT_APP_API_URL}/textures/forms`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -528,9 +529,11 @@ export default function Edit() {
       );
       if (!response.ok)
         throw new Error("Erreur lors de la mise à jour de la texture");
+      showSnackbar("Erreur lors de la mise à jour de la texture", "error");
       return true;
     } catch (error) {
       console.error("Erreur PATCHS:", error);
+      showSnackbar("Erreur lors de l'enregistrement", "error");
       return false;
     }
   };
@@ -541,7 +544,7 @@ export default function Edit() {
     console.log("PATCH - Mise à jour de l'élément", elementToUpdate);
     try {
       const response = await fetch(
-        `${process.env.REACT_APP_API_URL}/elements/${modifiedElementId}`,
+        `${process.env.REACT_APP_API_URL}/forms/${modifiedElementId}`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -550,9 +553,11 @@ export default function Edit() {
       );
       if (!response.ok)
         throw new Error("Erreur lors de la mise à jour de l'élément");
+      showSnackbar("Erreur lors de la mise à jour de l'élément", "error");
       return true;
     } catch (error) {
       console.error("Erreur PATCH:", error);
+      showSnackbar("Erreur lors de l'enregistrement", "error");
       return false;
     }
   };
@@ -561,19 +566,18 @@ export default function Edit() {
     const newElement = elements.find((el) => el.id === modifiedElementId);
     console.log("POST - Création d'un nouvel élément", newElement);
     try {
-      const response = await fetch(
-        `${process.env.REACT_APP_API_URL}/elements`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(newElement),
-        }
-      );
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/forms`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newElement),
+      });
       if (!response.ok)
         throw new Error("Erreur lors de la création de l'élément");
+      showSnackbar("Erreur lors de la création de l'élément", "error");
       return true;
     } catch (error) {
       console.error("Erreur POST:", error);
+      showSnackbar("Erreur lors de l'enregistrement", "error");
       return false;
     }
   };
@@ -583,16 +587,18 @@ export default function Edit() {
     console.log("DELETE - Suppression de l'élément avec ID", modifiedElementId);
     try {
       const response = await fetch(
-        `${process.env.REACT_APP_API_URL}/elements/${modifiedElementId}`,
+        `${process.env.REACT_APP_API_URL}/forms/${modifiedElementId}`,
         {
           method: "DELETE",
         }
       );
       if (!response.ok)
         throw new Error("Erreur lors de la suppression de l'élément");
+      showSnackbar("Erreur lors de la suppression de l'élément", "error");
       return true;
     } catch (error) {
       console.error("Erreur DELETE:", error);
+      showSnackbar("Erreur DELETE", "error");
       return false;
     }
   };
