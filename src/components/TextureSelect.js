@@ -62,7 +62,7 @@ const TextureSelect = () => {
   const [newTextureName, setNewTextureName] = useState("");
   const navigate = useNavigate();
   const { id_car } = useParams();
-  const isMobile = useMediaQuery("(max-width:600px)");
+  const isMobile = useMediaQuery("(max-width:950px)");
 
   useEffect(() => {
     const initializeCarCookie = async () => {
