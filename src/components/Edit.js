@@ -167,6 +167,18 @@ export default function Edit() {
     };
   }, []);
 
+  const getIdTextureFromCookie = () => {
+    const cookieValue = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("carTextureSelected="))
+      ?.split("=")[1];
+
+    if (!cookieValue) return null;
+
+    const parts = decodeURIComponent(cookieValue).split(",");
+    return parts.length >= 4 ? parts[3] : null;
+  };
+
   // Requette Get texture
   useEffect(() => {
     const getIdTextureFromCookie = () => {
@@ -190,7 +202,7 @@ export default function Edit() {
 
       try {
         const response = await fetch(
-          `${process.env.REACT_APP_API_URL}/textures/forms${id_texture}`
+          `${process.env.REACT_APP_API_URL}/textures/${id_texture}`
         );
         if (!response.ok)
           throw new Error("Erreur lors de la récupération de la texture");
@@ -568,8 +580,9 @@ export default function Edit() {
     const newElement = elements.find(
       (el) => el.id === String(modifiedElementId)
     );
+    const id_texture = getIdTextureFromCookie();
     try {
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/forms`, {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/forms/texture/${id_texture}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newElement),
