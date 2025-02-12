@@ -202,7 +202,7 @@ export default function Edit() {
 
       try {
         const response = await fetch(
-          `${process.env.REACT_APP_API_URL}/textures/${id_texture}`
+          `${process.env.REACT_APP_API_URL}/textures/${id_texture}/forms`
         );
         if (!response.ok)
           throw new Error("Erreur lors de la récupération de la texture");
@@ -369,7 +369,6 @@ export default function Edit() {
 
     const imageData = canvas.toDataURL("image/png");
 
-    localStorage.setItem("editedtexture", imageData);
     window.dispatchEvent(new Event("storage"));
   };
 
@@ -403,7 +402,7 @@ export default function Edit() {
     });
 
     const imageData = canvas.toDataURL("image/png");
-
+    localStorage.setItem("editedtexture", imageData);
     setImageData(imageData);
   };
 
