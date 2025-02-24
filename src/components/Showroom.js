@@ -58,6 +58,15 @@ function Model({ carSelected, isEditMode }) {
   const defaultTexture = useLoader(TextureLoader, defaultTexturePath);
   const [customTexture, setCustomTexture] = useState(null);
 
+  const getTextureIdFromCookie = () => {
+    const cookie = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("carTextureSelected="));
+    if (!cookie) return null;
+    const parts = decodeURIComponent(cookie.split("=")[1]).split(",");
+    return parts.length >= 5 ? parts[3] : null;
+  };
+
   const loadCustomTexture = () => {
     const localTexture = localStorage.getItem("editedtexture");
     if (localTexture) {
@@ -76,8 +85,33 @@ function Model({ carSelected, isEditMode }) {
   useEffect(() => {
     if (isEditMode) {
       loadCustomTexture();
+    } else {
+      const textureId = getTextureIdFromCookie();
+      if (textureId) {
+        fetch(`${process.env.REACT_APP_API_URL}/textures/${textureId}/png`)
+          .then((response) => response.text())
+          .then((base64String) => {
+            const image = new Image();
+            image.src = `data:image/png;base64,${base64String}`;
+            image.crossOrigin = "Anonymous";
+
+            image.onload = () => {
+              console.log("Image chargée avec succès !");
+
+              const texture = new THREE.Texture(image);
+              texture.needsUpdate = true;
+              setCustomTexture(texture);
+            };
+          })
+          .catch((error) =>
+            console.error(
+              "Erreur lors de la récupération de la texture :",
+              error
+            )
+          );
+      }
     }
-  }, [isEditMode]);
+  }, [isEditMode, carSelected]);
 
   useEffect(() => {
     if (!isEditMode) return;
@@ -96,8 +130,12 @@ function Model({ carSelected, isEditMode }) {
   }, [isEditMode]);
 
   useEffect(() => {
+    console.log("Texture appliquée :", customTexture);
+
     obj.traverse((child) => {
       if (child.isMesh) {
+        console.log("Appliqué sur :", child.name);
+
         child.material = new THREE.MeshStandardMaterial({
           map: isEditMode && customTexture ? customTexture : defaultTexture,
         });

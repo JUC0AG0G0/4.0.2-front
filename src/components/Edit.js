@@ -285,8 +285,8 @@ export default function Edit() {
     } else if (shapeType === "circle") {
       newElement.x = 200;
       newElement.y = 200;
-      newElement.radius = lineSize;
-    } else if (shapeType === "triangle") {
+      newElement.rayon = lineSize;
+    } else if (shapeType === "triangle") { // A reffaire
       newElement.points = [
         { x: 300, y: 300 },
         { x: 350, y: 400 },
@@ -327,6 +327,8 @@ export default function Edit() {
   const handleDownload = () => {
     console.log("Downloading work...");
 
+    console.log(elements);
+
     const imageData = localStorage.getItem("editedtexture");
 
     const link = document.createElement("a");
@@ -355,7 +357,7 @@ export default function Edit() {
         ctx.fillRect(el.x, el.y, el.width, el.height);
       } else if (el.type === "circle") {
         ctx.beginPath();
-        ctx.arc(el.x, el.y, el.radius, 0, 2 * Math.PI);
+        ctx.arc(el.x, el.y, el.rayon, 0, 2 * Math.PI);
         ctx.fill();
       } else if (el.type === "triangle") {
         ctx.beginPath();
@@ -389,7 +391,7 @@ export default function Edit() {
         ctx.fillRect(el.x, el.y, el.width, el.height);
       } else if (el.type === "circle") {
         ctx.beginPath();
-        ctx.arc(el.x, el.y, el.radius, 0, 2 * Math.PI);
+        ctx.arc(el.x, el.y, el.rayon, 0, 2 * Math.PI);
         ctx.fill();
       } else if (el.type === "triangle") {
         ctx.beginPath();
@@ -1128,9 +1130,9 @@ export default function Edit() {
                         fullWidth
                         margin="normal"
                         type="number"
-                        value={selectedElement.radius}
+                        value={selectedElement.rayon}
                         onChange={(e) =>
-                          updateElement("radius", parseInt(e.target.value))
+                          updateElement("rayon", parseInt(e.target.value))
                         }
                         InputLabelProps={{ style: { color: "white" } }}
                         InputProps={{ style: { color: "white" } }}
