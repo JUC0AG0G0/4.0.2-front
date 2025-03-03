@@ -58,16 +58,7 @@ function Model({ carSelected, isEditMode }) {
   const defaultTexture = useLoader(TextureLoader, defaultTexturePath);
   const [customTexture, setCustomTexture] = useState(null);
 
-  const getTextureIdFromCookie = () => {
-    const cookie = document.cookie
-      .split("; ")
-      .find((row) => row.startsWith("carTextureSelected="));
-    if (!cookie) return null;
-    const parts = decodeURIComponent(cookie.split("=")[1]).split(",");
-    return parts.length >= 5 ? parts[3] : null;
-  };
-
-  const loadCustomTexture = () => {
+  const fetchTextureFromStorage = () => {
     const localTexture = localStorage.getItem("editedtexture");
     if (localTexture) {
       const image = new Image();
@@ -82,34 +73,42 @@ function Model({ carSelected, isEditMode }) {
     }
   };
 
+  const fetchTextureFromBackend = () => {
+    const getTextureIdFromCookie = () => {
+      const cookie = document.cookie
+        .split("; ")
+        .find((row) => row.startsWith("carTextureSelected="));
+      if (!cookie) return null;
+      const parts = decodeURIComponent(cookie.split("=")[1]).split(",");
+      return parts.length >= 5 ? parts[3] : null;
+    };
+
+    const textureId = getTextureIdFromCookie();
+    if (textureId) {
+      fetch(`${process.env.REACT_APP_API_URL}/textures/${textureId}/png`)
+        .then((response) => response.text())
+        .then((base64String) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${base64String}`;
+          image.crossOrigin = "Anonymous";
+
+          image.onload = () => {
+            const texture = new THREE.Texture(image);
+            texture.needsUpdate = true;
+            setCustomTexture(texture);
+          };
+        })
+        .catch((error) =>
+          console.error("Erreur lors de la récupération de la texture :", error)
+        );
+    }
+  };
+
   useEffect(() => {
     if (isEditMode) {
-      loadCustomTexture();
+      fetchTextureFromStorage();
     } else {
-      const textureId = getTextureIdFromCookie();
-      if (textureId) {
-        fetch(`${process.env.REACT_APP_API_URL}/textures/${textureId}/png`)
-          .then((response) => response.text())
-          .then((base64String) => {
-            const image = new Image();
-            image.src = `data:image/png;base64,${base64String}`;
-            image.crossOrigin = "Anonymous";
-
-            image.onload = () => {
-              console.log("Image chargée avec succès !");
-
-              const texture = new THREE.Texture(image);
-              texture.needsUpdate = true;
-              setCustomTexture(texture);
-            };
-          })
-          .catch((error) =>
-            console.error(
-              "Erreur lors de la récupération de la texture :",
-              error
-            )
-          );
-      }
+      fetchTextureFromBackend();
     }
   }, [isEditMode, carSelected]);
 
@@ -118,34 +117,32 @@ function Model({ carSelected, isEditMode }) {
 
     const handleStorageChange = (e) => {
       if (e.key === "editedtexture") {
-        loadCustomTexture();
+        fetchTextureFromStorage();
       }
     };
 
     window.addEventListener("storage", handleStorageChange);
-
     return () => {
       window.removeEventListener("storage", handleStorageChange);
     };
   }, [isEditMode]);
 
   useEffect(() => {
-    console.log("Texture appliquée :", customTexture);
+    const textureToApply = customTexture || defaultTexture;
 
     obj.traverse((child) => {
       if (child.isMesh) {
-        console.log("Appliqué sur :", child.name);
-
         child.material = new THREE.MeshStandardMaterial({
-          map: isEditMode && customTexture ? customTexture : defaultTexture,
+          map: textureToApply,
         });
         child.material.needsUpdate = true;
       }
     });
-  }, [obj, defaultTexture, customTexture, isEditMode]);
+  }, [obj, defaultTexture, customTexture]);
 
   return <primitive object={obj} />;
 }
+
 
 function CameraControls({
   minDistance = 300,
@@ -268,15 +265,8 @@ function Showroom({ minZoom, maxZoom }) {
     if (lireCookie("onEditPage") === "true") {
       setIsEditMode(true);
       return;
-    } else {
-      getTextureBackend();
     }
   }, []);
-
-  const getTextureBackend = () => {
-    // Get pour la texture
-    // Appell fonction pour afficher la texture sur le model 3D
-  };
 
   return (
     <div className="h-screen w-screen">
