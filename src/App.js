@@ -4,7 +4,6 @@ import Showroom from "./components/Showroom";
 import TextureSelect from "./components/TextureSelect";
 import Index from "./components/Index";
 import Edit from "./components/Edit";
-import ArScene from "./components/ArScene";
 
 function App() {
   return (
@@ -15,7 +14,6 @@ function App() {
           <Route path="/texture/:id_car" element={<TextureSelect />} />
           <Route path="/showroom" element={<Showroom />} />
           <Route path="/edit" element={<Edit />} />
-          <Route path="/ar" element={<ArScene />} />
           <Route path="/*" element={<Index />} />
         </Routes>
       </div>

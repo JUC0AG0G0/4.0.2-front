@@ -13,6 +13,7 @@ import { useNavigate } from "react-router-dom";
 import { Ground } from "./floor/Ground";
 import * as THREE from "three";
 import BackButton from "./BackButton";
+import Loading from "./loading/Loading";
 
 extend({ OrbitControls: ThreeOrbitControls });
 
@@ -50,13 +51,19 @@ function getCarAndTexture() {
   }
 }
 
-function Model({ carSelected, isEditMode }) {
+function Model({ carSelected, isEditMode, setIsLoading}) {
   const objPath = `/model/3D/${carSelected}.obj`;
   const defaultTexturePath = `/model/Texture/${carSelected}.png`;
 
-  const obj = useLoader(OBJLoader, objPath);
+  const obj = useLoader(OBJLoader, objPath, () => setIsLoading(false));
   const defaultTexture = useLoader(TextureLoader, defaultTexturePath);
   const [customTexture, setCustomTexture] = useState(null);
+
+  useEffect(() => {
+    if (obj) {
+      setIsLoading(false);
+    }
+  }, [obj]);
 
   const fetchTextureFromStorage = () => {
     const localTexture = localStorage.getItem("editedtexture");
@@ -246,6 +253,7 @@ function BlackSphere() {
 function Showroom({ minZoom, maxZoom }) {
   const navigate = useNavigate();
   const carSelected = getCarAndTexture();
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     if (!carSelected) {
@@ -268,9 +276,19 @@ function Showroom({ minZoom, maxZoom }) {
     }
   }, []);
 
+  useEffect(() => {
+    const timeout = setTimeout(() => setIsLoading(false), 5000);
+    return () => clearTimeout(timeout);
+  }, []);
+
   return (
     <div className="h-screen w-screen">
       {!isEditMode && <BackButton />}
+      {isLoading &&
+      <div className="absolute z-20 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+        <Loading />
+      </div>
+      }
       <Canvas style={{ background: "black" }}>
         <Lighting />
         <BlackSphere />
@@ -280,7 +298,7 @@ function Showroom({ minZoom, maxZoom }) {
         <CameraControls minDistance={minZoom} maxDistance={maxZoom} />
         <Ground />
         {carSelected && (
-          <Model carSelected={carSelected} isEditMode={isEditMode} />
+          <Model carSelected={carSelected} isEditMode={isEditMode} setIsLoading={setIsLoading}/>
         )}
       </Canvas>
     </div>
